@@ -11,6 +11,11 @@
  *   GET  {apiBase}/visits        回傳: patient 物件陣列（後台用，需另行驗證管理者身分）
  */
 window.ERAS_CONFIG = {
+  /* 團隊登入後台：Google Apps Script 部署後的「網頁應用程式網址」（…/exec）。
+     填入後各職類密碼改由後台驗證，程式碼中不存密碼；空白＝沿用測試密碼。設定步驟見「後台_GoogleAppsScript/後台設定步驟.md」。 */
+  cloudUrl: '',
+  hospName: '長庚醫院',  // 主責醫院格式執行項目清單表頭（僅團隊端列印／Word 使用）
+  hospCode: 'KCGMH',
   apiBase: '',          // 例：'https://院內伺服器/eras-api'；空白＝只存本機
   adminPin: '0000',     // 測試用後台密碼，正式上線前務必改由伺服器驗證
   idleSeconds: 180,     // 超過這段時間沒有操作且影片未播放，就不再累計觀看時間

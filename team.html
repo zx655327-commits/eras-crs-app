@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>ERAS 團隊登入</title>
-  <link rel="stylesheet" href="assets/app.css?v=892d23a6" />
-  <link rel="stylesheet" href="assets/admin.css?v=892d23a6" />
-  <link rel="manifest" href="manifest.webmanifest?v=892d23a6" />
+  <link rel="stylesheet" href="assets/app.css?v=a75c8f5a" />
+  <link rel="stylesheet" href="assets/admin.css?v=a75c8f5a" />
+  <link rel="manifest" href="manifest.webmanifest?v=a75c8f5a" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=892d23a6" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=892d23a6" />
-  <script>window.ERAS_VER = '892d23a6';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=a75c8f5a" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=a75c8f5a" />
+  <script>window.ERAS_VER = 'a75c8f5a';</script>
 </head>
 <body class="admin-root">
   <div id="pinOverlay" class="overlay">
@@ -52,6 +52,7 @@
       <button class="tab adm" data-tab="review" type="button">內容審核狀態</button>
       <button class="tab adm" data-tab="share" type="button">QR Code</button>
       <button class="tab adm" data-tab="defs" type="button">指標定義</button>
+      <button class="tab adm cloud" data-tab="accounts" type="button">帳號管理</button>
     </div>
 
     <!-- 照護紀錄（各職類） -->
@@ -64,6 +65,10 @@
       </form>
       <div id="careEmpty" class="card empty-card">請先輸入病人病歷號，再填寫您職類的照護項目。</div>
       <div id="careBody" class="hidden">
+        <div class="toolbar"><span class="grow"></span>
+          <button class="btn" type="button" id="btnJrsPt">🖨 主責醫院格式（列印／PDF）</button>
+          <button class="btn ghost" type="button" id="btnJrsDocPt">主責醫院格式（Word）</button>
+          <button class="btn ghost" type="button" id="btnCsvPt">下載 Excel（CSV）</button></div>
         <div class="card pt-card" id="ptCard"></div>
         <div class="card rate-card" id="careRate"></div>
         <div class="card hidden" id="tbCard"></div>
@@ -170,6 +175,11 @@
         <span class="grow"></span>
         <button type="button" class="btn ghost" id="btnCopyCare">複製照護紀錄（可貼到 Excel）</button>
       </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btnJrsAll">🖨 主責醫院格式：列印全部病人（每人一份）</button>
+        <button type="button" class="btn ghost" id="btnJrsDocAll">主責醫院格式：下載全部 Word</button>
+        <button type="button" class="btn ghost" id="btnCsvAll">下載全部病人執行清單（Excel）</button>
+      </div>
       <textarea id="copyBoxCare" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
       <h3 class="sec-h" style="margin-top:4px">各病人 ERAS 清單執行率</h3>
       <div class="table-wrap" style="margin-bottom:16px">
@@ -266,6 +276,26 @@
     </section>
 
     <!-- 指標定義 -->
+    <section class="pane hidden" id="pane-accounts">
+      <p class="lead">各職類帳號狀態。連續輸錯密碼 5 次會自動鎖定；管理者可在此鎖定、解鎖或重設密碼。密碼以雜湊方式存在後台試算表「帳號密碼」工作表，畫面不顯示現有密碼。</p>
+      <div class="toolbar"><button class="btn" type="button" id="btnAccReload">重新整理</button> <span id="accMsg"></span></div>
+      <div class="table-wrap">
+        <table class="grid" id="tblAcc">
+          <thead><tr><th>職類</th><th>權限</th><th>狀態</th><th>連續錯誤次數</th><th>最後異動</th><th>操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3 class="sec-h">操作紀錄（最近 300 筆）</h3>
+      <p class="hint">記錄各職類的登入、登入失敗、帳號鎖定／解鎖／重設密碼。完整紀錄在後台試算表「操作紀錄」工作表。</p>
+      <div class="toolbar"><button class="btn ghost" type="button" id="btnLogLoad">載入操作紀錄</button> <span id="logMsg"></span></div>
+      <div class="table-wrap">
+        <table class="grid" id="tblLog">
+          <thead><tr><th>時間</th><th>職類</th><th>動作</th><th>內容</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="pane hidden" id="pane-defs">
       <table class="grid defs">
         <thead><tr><th>指標</th><th>定義</th><th>資料來源</th></tr></thead>
@@ -288,23 +318,26 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="assets/nodes.js?v=892d23a6"></script>
-  <script src="assets/store.js?v=892d23a6"></script>
+  <script src="assets/nodes.js?v=a75c8f5a"></script>
+  <script src="assets/store.js?v=a75c8f5a"></script>
   <script>window.ERAS_CONFIG.demo = true; window.ERAS_CONFIG.trialMrn = '*'; window.ERAS_CONFIG.hidePins = true;</script>
-  <script src="assets/care_items.js?v=892d23a6"></script>
-  <script src="assets/questions.js?v=892d23a6"></script>
-  <script src="assets/notices.js?v=892d23a6"></script>
-  <script src="assets/team.js?v=892d23a6"></script>
-  <script src="assets/teachback.js?v=892d23a6"></script>
-  <script src="assets/research.js?v=892d23a6"></script>
-  <script src="assets/qadmin.js?v=892d23a6"></script>
-  <script src="assets/followup.js?v=892d23a6"></script>
-  <script src="assets/fadmin.js?v=892d23a6"></script>
-  <script src="assets/survey.js?v=892d23a6"></script>
-  <script src="assets/sadmin.js?v=892d23a6"></script>
-  <script src="assets/apais.js?v=892d23a6"></script>
-  <script src="assets/apadmin.js?v=892d23a6"></script>
-  <script src="assets/admin.js?v=892d23a6"></script>
-  <script src="assets/install.js?v=892d23a6"></script>
+  <script src="assets/cloud.js?v=a75c8f5a"></script>
+  <script src="assets/care_items.js?v=a75c8f5a"></script>
+  <script src="assets/jrs_form.js?v=a75c8f5a"></script>
+  <script src="assets/questions.js?v=a75c8f5a"></script>
+  <script src="assets/notices.js?v=a75c8f5a"></script>
+  <script src="assets/team.js?v=a75c8f5a"></script>
+  <script src="assets/teachback.js?v=a75c8f5a"></script>
+  <script src="assets/research.js?v=a75c8f5a"></script>
+  <script src="assets/qadmin.js?v=a75c8f5a"></script>
+  <script src="assets/followup.js?v=a75c8f5a"></script>
+  <script src="assets/fadmin.js?v=a75c8f5a"></script>
+  <script src="assets/survey.js?v=a75c8f5a"></script>
+  <script src="assets/sadmin.js?v=a75c8f5a"></script>
+  <script src="assets/apais.js?v=a75c8f5a"></script>
+  <script src="assets/apadmin.js?v=a75c8f5a"></script>
+  <script src="assets/admin.js?v=a75c8f5a"></script>
+  <script src="assets/accounts.js?v=a75c8f5a"></script>
+  <script src="assets/install.js?v=a75c8f5a"></script>
 </body>
 </html>

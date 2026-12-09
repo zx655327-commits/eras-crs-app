@@ -39,9 +39,25 @@
     ROLES.forEach(function (r) { var s = document.createElement('span'); s.textContent = r.name + '：' + r.pin; ul.appendChild(s); });
     h.appendChild(ul); h.classList.remove('hidden');
   }
+  var Cloud = window.ERAS_CLOUD;
+  function withAdmin(r, admin) { var o = {}; for (var k in r) o[k] = r[k]; o.admin = !!admin; return o; }
   $('pinForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var r = roleById($('role').value);
+    /* 已設定後台網址：密碼由後台比對（程式碼中不存密碼） */
+    if (Cloud && Cloud.enabled) {
+      var pin = $('pin').value, btn = this.querySelector('button[type=submit]');
+      if (!r || !pin) { $('pinErr').textContent = '請選擇職類並輸入密碼。'; return; }
+      btn.disabled = true; $('pinErr').textContent = '驗證中…';
+      Cloud.auth(r.id, pin).then(function (res) {
+        btn.disabled = false;
+        if (!res || !res.ok) { $('pinErr').textContent = (res && res.msg) || '密碼與職類不符，請再確認。'; return; }
+        $('pinErr').textContent = ''; $('pin').value = '';
+        var ss = sid(); if (ss) { ss.setItem(ROLE_KEY, r.id); ss.setItem(ROLE_KEY + '_adm', res.admin ? '1' : ''); }
+        enter(withAdmin(r, res.admin));
+      }).catch(function () { btn.disabled = false; $('pinErr').textContent = '無法連線到後台，請確認網路後再試。'; });
+      return;
+    }
     var MASTER_PIN = '907699'; /* 後台管理者通用密碼：可登入任一職類（不顯示於畫面） */
     if (!r || ($('pin').value !== r.pin && $('pin').value !== MASTER_PIN)) { $('pinErr').textContent = '密碼與職類不符，請再確認。'; return; }
     $('pinErr').textContent = ''; $('pin').value = '';
@@ -49,7 +65,8 @@
     enter(r);
   });
   $('btnTeamLogout').addEventListener('click', function () {
-    var ss = sid(); if (ss) ss.removeItem(ROLE_KEY);
+    var ss = sid(); if (ss) { ss.removeItem(ROLE_KEY); ss.removeItem(ROLE_KEY + '_adm'); }
+    if (Cloud) Cloud.signOut();
     state.role = null; state.mrn = null;
     if (window.ERAS_NOTICES) window.ERAS_NOTICES.refresh();
     $('careMrn').value = ''; $('careBody').classList.add('hidden'); $('careEmpty').classList.remove('hidden');
@@ -60,7 +77,7 @@
     state.role = r;
     $('pinOverlay').classList.add('hidden');
     $('whoRole').textContent = '目前職類：' + r.name;
-    document.querySelectorAll('.tab.adm').forEach(function (t) { t.classList.toggle('hidden', !r.admin || t.classList.contains('off')); });
+    document.querySelectorAll('.tab.adm').forEach(function (t) { t.classList.toggle('hidden', !r.admin || t.classList.contains('off') || (t.classList.contains('cloud') && !(Cloud && Cloud.enabled))); });
     var careTab = document.querySelector('.tab[data-tab=care]');
     if (careTab) careTab.click();
     if (CFG.demo) seedCare();
@@ -71,6 +88,7 @@
     if (r.admin && window.ERAS_SADMIN) window.ERAS_SADMIN.refresh();
     if (r.admin && window.ERAS_APADMIN) window.ERAS_APADMIN.refresh();
     if (r.admin && window.ERAS_RESEARCH) window.ERAS_RESEARCH.refresh();
+    if (r.admin && window.ERAS_ACCOUNTS) window.ERAS_ACCOUNTS.refresh();
     setTimeout(function () { $('careMrn').focus(); }, 50);
   }
 
@@ -107,6 +125,7 @@
         '｜總觀看時間 ' + Math.round(total / 60) + ' 分鐘';
     } else info.textContent = '這台裝置上沒有此病歷號的衛教觀看紀錄。';
     card.appendChild(info);
+    profEditor(card);
     if (window.ERAS_QUESTIONS) {
       var qs = window.ERAS_QUESTIONS.list().filter(function (q) { return q.mrn === state.mrn; });
       if (qs.length) {
@@ -123,6 +142,104 @@
     renderTimeline();
     if (window.ERAS_TEACHBACK && window.ERAS_TEACHBACK.render) window.ERAS_TEACHBACK.render(state.mrn, !!state.role.admin);
   }
+
+  /* ───────── 病人表頭資料（主責醫院格式執行項目清單用） ───────── */
+  var PROF_KEY = 'eras_crs_pt_profile_v1';
+  function loadProf() { try { return JSON.parse(localStorage.getItem(PROF_KEY)) || {}; } catch (e) { return {}; } }
+  function op1Of(m) { return latestByItem(loadCare().filter(function (x) { return x.mrn === m && x.item === 'op1'; })).op1; }
+  function profOf(m) {
+    var p = loadProf()[m] || {}, o = {}; for (var k in p) o[k] = p[k];
+    var op1 = op1Of(m), site = op1 && op1.fields && op1.fields.site;
+    if (site && !o.nhiCode && !o.procName) { var i = site.indexOf(' '); o.nhiCode = i > 0 ? site.slice(0, i) : site; o.procName = i > 0 ? site.slice(i + 1) : ''; }
+    return o;
+  }
+  function clinicOf(m) { var v = Store.listPatients().filter(function (x) { return x.mrn === m; })[0]; return v ? v.clinicDate : ''; }
+  function profEditor(card) {
+    var p = profOf(state.mrn), saved = loadProf()[state.mrn];
+    var f = document.createElement('div'); f.className = 'prof-edit';
+    var sub = document.createElement('div'); sub.className = 'prof-sub'; sub.textContent = '主責醫院執行項目清單表頭'; f.appendChild(sub);
+    function fld(label, el) { var l = document.createElement('label'); l.textContent = label; l.appendChild(el); f.appendChild(l); return el; }
+    function inp(type, val, ph, max) { var e = document.createElement('input'); e.type = type; e.value = val || ''; if (ph) e.placeholder = ph; if (max) e.maxLength = max; return e; }
+    var cno = fld('案件號', inp('text', p.caseNo, '例：KCGMH-CRS01', 30)), dob = fld('出生年月日', inp('date', p.dob));
+    var sex = document.createElement('select'); sex.className = 'select';
+    ['', '男', '女'].forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x || '—'; sex.appendChild(o); });
+    sex.value = p.sex || ''; fld('性別', sex);
+    var adm = fld('入院日期', inp('date', p.admDate)), sd = fld('手術日期', inp('date', p.surgDate)), dcd = fld('出院日期', inp('date', p.dcDate));
+    var nhi = fld('手術健保碼', inp('text', p.nhiCode, '例：73045B', 12)), proc = fld('術式名稱', inp('text', p.procName, '', 80));
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '儲存表頭資料';
+    var m = document.createElement('span'); m.className = 'cd-st';
+    m.textContent = saved && saved.at ? '最後更新：' + ((roleById(saved.by) || { name: saved.by }).name) + ' ' + showIso(saved.at) : '健保碼與術式未填時，自動帶入門診第 1 項選的術式';
+    b.addEventListener('click', function () {
+      var all = loadProf();
+      all[state.mrn] = { caseNo: cno.value.trim(), dob: dob.value, sex: sex.value, admDate: adm.value, surgDate: sd.value, dcDate: dcd.value,
+        nhiCode: nhi.value.trim(), procName: proc.value.trim(), by: state.role.id, at: new Date().toISOString() };
+      try { localStorage.setItem(PROF_KEY, JSON.stringify(all)); } catch (e) {}
+      renderPatient();
+    });
+    f.appendChild(b); f.appendChild(m);
+    card.appendChild(f);
+  }
+
+  /* ───────── 匯出：主責醫院格式（列印／PDF、Word）、Excel（CSV） ───────── */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function allMrns() {
+    var s = {};
+    Store.listPatients().forEach(function (p) { if (p.mrn) s[p.mrn] = 1; });
+    loadCare().forEach(function (r) { if (r.mrn) s[r.mrn] = 1; });
+    Object.keys(loadProf()).forEach(function (m) { s[m] = 1; });
+    return Object.keys(s).sort();
+  }
+  function jrsOf(m) {
+    var p = profOf(m), last = latestByItem(loadCare().filter(function (x) { return x.mrn === m; }));
+    return window.ERAS_JRS.sheet({ caseNo: p.caseNo, dob: p.dob, sex: p.sex, clinicDate: clinicOf(m), nhiCode: p.nhiCode,
+      admDate: p.admDate, procName: p.procName, surgDate: p.surgDate, dcDate: p.dcDate }, last, CFG);
+  }
+  function jrsPrint(ms, title) {
+    var w = window.open('', '_blank');
+    if (!w) { alert('瀏覽器擋住了新視窗，請允許此網站開啟彈出視窗後再按一次。'); return; }
+    w.document.open();
+    w.document.write('<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + window.ERAS_JRS.CSS +
+      '</style></head><body><div class="btns"><button onclick="window.print()">列印／另存 PDF</button></div>' +
+      ms.map(function (m) { return jrsOf(m).html; }).join('') + '<script>setTimeout(function(){window.print()},300)<\/script></body></html>');
+    w.document.close();
+  }
+  function download(blob, fname) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function jrsWord(ms, fname) {
+    var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>ERAS 個案照護執行項目清單</title><style>' + window.ERAS_JRS.CSS +
+      '@page WordSection1{size:595.3pt 841.9pt;margin:42pt 21pt 42pt 21pt}div.WordSection1{page:WordSection1}.jrs{page-break-after:always}</style></head>' +
+      '<body><div class="WordSection1">' + ms.map(function (m) { return jrsOf(m).html; }).join('') + '</div></body></html>';
+    download(new Blob(['\ufeff' + h], { type: 'application/msword' }), fname);
+  }
+  function csvRows(ms) {
+    var out = [['病歷號', '案件號', '手術日期', '清單執行率', '是否達 60%', '階段', '照護項目', '狀態', '執行時間', '紀錄職類', '內容', '紀錄筆數']];
+    ms.forEach(function (m) {
+      var p = profOf(m), R = rateOf(m), recs = loadCare().filter(function (x) { return x.mrn === m; }), last = latestByItem(recs);
+      var rate = (Math.round(R.rate * 1000) / 10) + '%', ok = R.rate >= TH ? '已達' : '未達';
+      LIST.forEach(function (it) {
+        var r = last[it.id], n = recs.filter(function (x) { return x.item === it.id; }).length;
+        out.push([m, p.caseNo || '', p.surgDate || '', rate, ok, it.phase, it.label, !r ? '未紀錄' : (isDone(r) ? '已執行' : '未執行／未達成'),
+          r ? showLocal(r.execAt) : '', r ? (roleById(r.role) || { name: r.role }).name : '', r ? r.value : '', n]);
+      });
+    });
+    return out;
+  }
+  function downloadCsv(out, fname) {
+    var csv = '\ufeff' + out.map(function (row) { return row.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), fname);
+  }
+  function fileTag(m) { return (profOf(m).caseNo || m).replace(/[\\/:*?"<>|]/g, '_'); }
+  function today() { return localNow().slice(0, 10); }
+  function needAll(fn) { return function () { var ms = allMrns(); if (!ms.length) { alert('目前沒有任何病人資料。'); return; } fn(ms); }; }
+  $('btnJrsPt').addEventListener('click', function () { if (state.mrn) jrsPrint([state.mrn], 'ERAS 執行項目清單_' + fileTag(state.mrn)); });
+  $('btnJrsDocPt').addEventListener('click', function () { if (state.mrn) jrsWord([state.mrn], 'ERAS執行項目清單_' + fileTag(state.mrn) + '.doc'); });
+  $('btnCsvPt').addEventListener('click', function () { if (state.mrn) downloadCsv(csvRows([state.mrn]), 'ERAS執行項目清單_' + state.mrn + '_' + today() + '.csv'); });
+  $('btnJrsAll').addEventListener('click', needAll(function (ms) { jrsPrint(ms, 'ERAS 執行項目清單_主責醫院格式_' + ms.length + '位'); }));
+  $('btnJrsDocAll').addEventListener('click', needAll(function (ms) { jrsWord(ms, 'ERAS執行項目清單_主責醫院格式_' + ms.length + '位_' + today() + '.doc'); }));
+  $('btnCsvAll').addEventListener('click', needAll(function (ms) { downloadCsv(csvRows(ms), 'ERAS執行項目清單_全部' + ms.length + '位_' + today() + '.csv'); }));
 
   /* ───────── 照護項目（健保 ERAS 執行項目清單） ───────── */
   var LIST = window.ERAS_CARE_LIST, TH = window.ERAS_PAY_THRESHOLD || 0.6;
@@ -446,5 +563,8 @@
 
   /* 重新整理頁面時保留登入職類（同一分頁） */
   var ss = sid(), saved = ss && ss.getItem(ROLE_KEY);
-  if (saved && roleById(saved)) enter(roleById(saved));
+  if (saved && roleById(saved)) {
+    if (Cloud && Cloud.enabled) { if (Cloud.who()) setTimeout(function () { enter(withAdmin(roleById(saved), ss.getItem(ROLE_KEY + '_adm') === '1')); }, 0); }
+    else enter(roleById(saved));
+  }
 })();

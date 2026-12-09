@@ -131,3 +131,9 @@ table.grid td.tb-log { min-width: 150px; }
 /* 出院追蹤回報 */
 tr.fu-alert td { background: #fef2f2; }
 td.fu-flag { color: #b91c1c; font-weight: 800; }
+
+.prof-edit { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; }
+.prof-edit label { display: flex; flex-direction: column; font-size: 14px; color: #444; gap: 2px; }
+.prof-edit input, .prof-edit select { min-height: 40px; }
+.prof-sub { flex-basis: 100%; font-weight: bold; color: #134e4a; }
+.lock-on { color: #c00000; font-weight: bold; }
