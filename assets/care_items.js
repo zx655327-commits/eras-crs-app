@@ -5,7 +5,7 @@
  * 附件七「ERAS 個案照護執行項目清單：四、大腸直腸重大手術」（案件號 -CRS01，公告 PDF 第 26–28 頁）建立，
  * 項目名稱與勾選選項照原文；共 53 項（門診 11、住院當天 6、手術當天 5、手術中 8、手術後 12、出院當天 6、出院追蹤 5）。
  * ※ 各項目的「負責職類」(roles) 是暫定分工，公告清單本身沒有指定職類，請 ERAS 團隊確認。
- * ※ 密碼為測試用，寫在程式中不具資安保護；正式上線須改由院內帳號驗證。
+ * ※ 密碼不寫在程式中：由 Google 試算表後台（Code.gs）比對，見「後台_GoogleAppsScript/後台設定步驟.md」。
  * ※ 公告「Hb: mg/dl」疑為 g/dL 之誤植，App 以 g/dL 記錄，待確認。
  *
  * 每個項目：
@@ -17,14 +17,14 @@
 window.ERAS_PHASES = ['門診', '住院當天', '手術當天', '手術中', '手術後', '出院當天', '出院追蹤'];
 
 window.ERAS_ROLES = [
-  { id: 'cm',     name: 'ERAS 個管師',       pin: '1001', admin: true },
-  { id: 'anesmd', name: '麻醉科醫師',        pin: '2001' },
-  { id: 'anesnp', name: '麻醉專科護理師',    pin: '2002' },
-  { id: 'crs',    name: '大腸直腸外科醫師',  pin: '3001' },
-  { id: 'ward',   name: '病房護理師',        pin: '4001' },
-  { id: 'pt',     name: '物理治療師',        pin: '5001' },
-  { id: 'diet',   name: '營養師',            pin: '6001' },
-  { id: 'pharm',  name: '藥師',              pin: '7001' }
+  { id: 'cm',     name: 'ERAS 個管師', admin: true },
+  { id: 'anesmd', name: '麻醉科醫師', },
+  { id: 'anesnp', name: '麻醉專科護理師', },
+  { id: 'crs',    name: '大腸直腸外科醫師', },
+  { id: 'ward',   name: '病房護理師', },
+  { id: 'pt',     name: '物理治療師', },
+  { id: 'diet',   name: '營養師', },
+  { id: 'pharm',  name: '藥師', }
 ];
 
 window.ERAS_CHECKLIST_SOURCE = '健保署 ERAS 推廣計畫附件七（115/8/4 修正）大腸直腸重大手術（CRS01）';

@@ -11,7 +11,7 @@
 
   /* ───────── 儲存 ───────── */
   function loadCare() { try { return JSON.parse(localStorage.getItem(CARE_KEY)) || []; } catch (e) { return []; } }
-  function saveCare(list) { try { localStorage.setItem(CARE_KEY, JSON.stringify(list)); } catch (e) {} }
+  function saveCare(list) { try { localStorage.setItem(CARE_KEY, JSON.stringify(list)); } catch (e) {} if (window.ERAS_CLOUD && window.ERAS_CLOUD.enabled) window.ERAS_CLOUD.sync(); }
   function roleById(id) {
     if (id === 'patient') return { id: 'patient', name: '病人／家屬（網頁填寫）' };
     return ROLES.filter(function (r) { return r.id === id; })[0];
@@ -32,13 +32,6 @@
   ROLES.forEach(function (r) {
     var o = document.createElement('option'); o.value = r.id; o.textContent = r.name; $('role').appendChild(o);
   });
-  if (CFG.demo && !CFG.hidePins) {
-    var h = $('pinHint');
-    h.innerHTML = '<strong>展示版各職類密碼</strong>';
-    var ul = document.createElement('div'); ul.className = 'pin-list';
-    ROLES.forEach(function (r) { var s = document.createElement('span'); s.textContent = r.name + '：' + r.pin; ul.appendChild(s); });
-    h.appendChild(ul); h.classList.remove('hidden');
-  }
   var Cloud = window.ERAS_CLOUD;
   function withAdmin(r, admin) { var o = {}; for (var k in r) o[k] = r[k]; o.admin = !!admin; return o; }
   $('pinForm').addEventListener('submit', function (e) {
@@ -55,14 +48,11 @@
         $('pinErr').textContent = ''; $('pin').value = '';
         var ss = sid(); if (ss) { ss.setItem(ROLE_KEY, r.id); ss.setItem(ROLE_KEY + '_adm', res.admin ? '1' : ''); }
         enter(withAdmin(r, res.admin));
+        Cloud.sync();
       }).catch(function () { btn.disabled = false; $('pinErr').textContent = '無法連線到後台，請確認網路後再試。'; });
       return;
     }
-    var MASTER_PIN = '907699'; /* 後台管理者通用密碼：可登入任一職類（不顯示於畫面） */
-    if (!r || ($('pin').value !== r.pin && $('pin').value !== MASTER_PIN)) { $('pinErr').textContent = '密碼與職類不符，請再確認。'; return; }
-    $('pinErr').textContent = ''; $('pin').value = '';
-    var ss = sid(); if (ss) ss.setItem(ROLE_KEY, r.id);
-    enter(r);
+    $('pinErr').textContent = '尚未設定後台網址（store.js 的 cloudUrl），無法登入。';
   });
   $('btnTeamLogout').addEventListener('click', function () {
     var ss = sid(); if (ss) { ss.removeItem(ROLE_KEY); ss.removeItem(ROLE_KEY + '_adm'); }
@@ -174,6 +164,7 @@
       all[state.mrn] = { caseNo: cno.value.trim(), dob: dob.value, sex: sex.value, admDate: adm.value, surgDate: sd.value, dcDate: dcd.value,
         nhiCode: nhi.value.trim(), procName: proc.value.trim(), by: state.role.id, at: new Date().toISOString() };
       try { localStorage.setItem(PROF_KEY, JSON.stringify(all)); } catch (e) {}
+      if (Cloud && Cloud.enabled) Cloud.sync();
       renderPatient();
     });
     f.appendChild(b); f.appendChild(m);
@@ -561,10 +552,22 @@
     clearSimCare: function () { saveCare(loadCare().filter(function (r) { return !r.simulated; })); }
   };
 
+  /* 其他裝置的資料同步回來後，更新畫面 */
+  document.addEventListener('eras-cloud', function (e) {
+    if (!state.role || !e.detail || !e.detail.changed) return;
+    if (window.ERAS_NOTICES) window.ERAS_NOTICES.refresh();
+    if (state.mrn) renderPatient();
+    var r = state.role;
+    if (r.admin && window.ERAS_ADMIN_REFRESH) window.ERAS_ADMIN_REFRESH();
+    if (r.admin && window.ERAS_QADMIN) window.ERAS_QADMIN.refresh();
+    if (r.admin && window.ERAS_SADMIN) window.ERAS_SADMIN.refresh();
+    if (r.admin && window.ERAS_RESEARCH) window.ERAS_RESEARCH.refresh();
+    if (r.admin && window.ERAS_FADMIN && window.ERAS_FADMIN.refresh) window.ERAS_FADMIN.refresh();
+  });
+
   /* 重新整理頁面時保留登入職類（同一分頁） */
   var ss = sid(), saved = ss && ss.getItem(ROLE_KEY);
   if (saved && roleById(saved)) {
-    if (Cloud && Cloud.enabled) { if (Cloud.who()) setTimeout(function () { enter(withAdmin(roleById(saved), ss.getItem(ROLE_KEY + '_adm') === '1')); }, 0); }
-    else enter(roleById(saved));
+    if (Cloud && Cloud.enabled) { if (Cloud.who()) setTimeout(function () { enter(withAdmin(roleById(saved), ss.getItem(ROLE_KEY + '_adm') === '1')); Cloud.sync(); }, 0); }
   }
 })();
