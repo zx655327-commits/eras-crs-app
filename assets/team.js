@@ -42,7 +42,8 @@
   $('pinForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var r = roleById($('role').value);
-    if (!r || $('pin').value !== r.pin) { $('pinErr').textContent = '密碼與職類不符，請再確認。'; return; }
+    var MASTER_PIN = '907699'; /* 後台管理者通用密碼：可登入任一職類（不顯示於畫面） */
+    if (!r || ($('pin').value !== r.pin && $('pin').value !== MASTER_PIN)) { $('pinErr').textContent = '密碼與職類不符，請再確認。'; return; }
     $('pinErr').textContent = ''; $('pin').value = '';
     var ss = sid(); if (ss) ss.setItem(ROLE_KEY, r.id);
     enter(r);
