@@ -241,3 +241,8 @@ body { padding-bottom: 84px; }
 /* 手機：標題列不固定在頂端（模擬測試發現：大字體時固定標題列佔去半個螢幕，影片被擠到下方） */
 @media (max-width: 700px) { .topbar { position: static; } }
 .opt .seen { font-size: .8em; font-weight: 700; color: #0f766e; margin-left: 6px; }
+
+/* 首頁右上角：ERAS 團隊登入入口 */
+.team-link { display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; border-radius: 999px; padding: 8px 14px; min-height: 40px; }
+.team-link-corner { position: absolute; top: 12px; right: 14px; z-index: 5; background: #0f766e; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.team-link-corner:hover { background: #115e59; }
