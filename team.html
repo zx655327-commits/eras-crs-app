@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>ERAS 團隊登入</title>
-  <link rel="stylesheet" href="assets/app.css?v=3fb18fd8" />
-  <link rel="stylesheet" href="assets/admin.css?v=3fb18fd8" />
-  <link rel="manifest" href="manifest.webmanifest?v=3fb18fd8" />
+  <link rel="stylesheet" href="assets/app.css?v=030eb290" />
+  <link rel="stylesheet" href="assets/admin.css?v=030eb290" />
+  <link rel="manifest" href="manifest.webmanifest?v=030eb290" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3fb18fd8" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=3fb18fd8" />
-  <script>window.ERAS_VER = '3fb18fd8';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=030eb290" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=030eb290" />
+  <script>window.ERAS_VER = '030eb290';</script>
 </head>
 <body class="admin-root">
   <div id="pinOverlay" class="overlay">
@@ -26,7 +26,7 @@
       <div class="privacy hidden" id="pinHint"></div>
       <div class="err" id="pinErr"></div>
       <button class="btn-wide" type="submit">登入</button>
-      <p class="privacy" style="margin-top:14px">密碼由 ERAS 後台加密比對。第一次登入請改成自己的密碼；忘記密碼請洽管理者重設。</p>
+      <p class="privacy" style="margin-top:14px">密碼由 ERAS 後台加密比對。第一次登入請改成自己的密碼；忘記密碼或帳號被鎖住，請洽 ERAS 個管師或執行秘書。</p>
     </form>
   </div>
 
@@ -64,7 +64,6 @@
       <button class="tab adm" data-tab="review" type="button">內容審核狀態</button>
       <button class="tab adm" data-tab="share" type="button">QR Code</button>
       <button class="tab adm" data-tab="defs" type="button">指標定義</button>
-      <button class="tab adm cloud" data-tab="accounts" type="button">帳號管理</button>
     </div>
 
     <!-- 照護紀錄（各職類） -->
@@ -247,26 +246,6 @@
       </div>
     </section>
 
-    <!-- 指標定義 -->
-    <section class="pane hidden" id="pane-accounts">
-      <p class="lead">各職類帳號狀態。連續輸錯密碼 5 次會自動鎖定；管理者可在此鎖定、解鎖或重設密碼。密碼以雜湊方式存在後台試算表「帳號密碼」工作表，畫面不顯示現有密碼。</p>
-      <div class="toolbar"><button class="btn" type="button" id="btnAccReload">重新整理</button> <span id="accMsg"></span></div>
-      <div class="table-wrap">
-        <table class="grid" id="tblAcc">
-          <thead><tr><th>職類</th><th>權限</th><th>狀態</th><th>連續錯誤次數</th><th>最後異動</th><th>操作</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <h3 class="sec-h">操作紀錄（最近 300 筆）</h3>
-      <p class="hint">記錄各職類的登入、登入失敗、帳號鎖定／解鎖／重設密碼。完整紀錄在後台試算表「操作紀錄」工作表。</p>
-      <div class="toolbar"><button class="btn ghost" type="button" id="btnLogLoad">載入操作紀錄</button> <span id="logMsg"></span></div>
-      <div class="table-wrap">
-        <table class="grid" id="tblLog">
-          <thead><tr><th>時間</th><th>職類</th><th>動作</th><th>內容</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
 
     <section class="pane hidden" id="pane-defs">
       <table class="grid defs">
@@ -289,23 +268,22 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="assets/nodes.js?v=3fb18fd8"></script>
-  <script src="assets/store.js?v=3fb18fd8"></script>
-  <script src="assets/cloud.js?v=3fb18fd8"></script>
-  <script src="assets/care_items.js?v=3fb18fd8"></script>
-  <script src="assets/jrs_form.js?v=3fb18fd8"></script>
-  <script src="assets/master_export.js?v=3fb18fd8"></script>
-  <script src="assets/questions.js?v=3fb18fd8"></script>
-  <script src="assets/notices.js?v=3fb18fd8"></script>
-  <script src="assets/team.js?v=3fb18fd8"></script>
-  <script src="assets/teachback.js?v=3fb18fd8"></script>
-  <script src="assets/research.js?v=3fb18fd8"></script>
-  <script src="assets/followup.js?v=3fb18fd8"></script>
-  <script src="assets/survey.js?v=3fb18fd8"></script>
-  <script src="assets/sadmin.js?v=3fb18fd8"></script>
-  <script src="assets/apais.js?v=3fb18fd8"></script>
-  <script src="assets/admin.js?v=3fb18fd8"></script>
-  <script src="assets/accounts.js?v=3fb18fd8"></script>
-  <script src="assets/install.js?v=3fb18fd8"></script>
+  <script src="assets/nodes.js?v=030eb290"></script>
+  <script src="assets/store.js?v=030eb290"></script>
+  <script src="assets/cloud.js?v=030eb290"></script>
+  <script src="assets/care_items.js?v=030eb290"></script>
+  <script src="assets/jrs_form.js?v=030eb290"></script>
+  <script src="assets/master_export.js?v=030eb290"></script>
+  <script src="assets/questions.js?v=030eb290"></script>
+  <script src="assets/notices.js?v=030eb290"></script>
+  <script src="assets/team.js?v=030eb290"></script>
+  <script src="assets/teachback.js?v=030eb290"></script>
+  <script src="assets/research.js?v=030eb290"></script>
+  <script src="assets/followup.js?v=030eb290"></script>
+  <script src="assets/survey.js?v=030eb290"></script>
+  <script src="assets/sadmin.js?v=030eb290"></script>
+  <script src="assets/apais.js?v=030eb290"></script>
+  <script src="assets/admin.js?v=030eb290"></script>
+  <script src="assets/install.js?v=030eb290"></script>
 </body>
 </html>
