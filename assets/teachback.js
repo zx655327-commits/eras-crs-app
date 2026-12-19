@@ -84,7 +84,7 @@
   };
   window.ERAS_TEACHBACK = T;
 
-  /* ───────── 團隊端畫面：照護紀錄頁（個管師）內的查核表 ───────── */
+  /* ───────── 團隊端畫面：「Teach-back 理解查核表」分頁（個管師） ───────── */
   var box = document.getElementById('tbCard');
   if (!box) return;
   var $ = function (id) { return document.getElementById(id); };
@@ -164,6 +164,17 @@
   }
   T.render = function (mrn, isAdmin) {
     box.classList.toggle('hidden', !isAdmin || !mrn);
+    if ($('tbEmpty')) $('tbEmpty').classList.toggle('hidden', !!(isAdmin && mrn));
+    if ($('tbMrn') && mrn) $('tbMrn').value = mrn;
     if (isAdmin && mrn) render(mrn);
   };
+  /* 獨立分頁「Teach-back 理解查核表」：自行輸入病歷號查詢（在照護紀錄查過的病人會自動帶入） */
+  if ($('tbMrnForm')) $('tbMrnForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var m = $('tbMrn').value.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{4,20}$/.test(m)) { $('tbMrnErr').textContent = '請輸入 4～20 碼病歷號（英數字）。'; return; }
+    $('tbMrnErr').textContent = '';
+    var adm = false; try { adm = sessionStorage.getItem('eras_crs_team_role_adm') === '1'; } catch (e2) {}
+    T.render(m, adm);
+  });
 })();

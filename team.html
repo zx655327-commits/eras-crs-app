@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>ERAS 團隊登入</title>
-  <link rel="stylesheet" href="assets/app.css?v=792b4469" />
-  <link rel="stylesheet" href="assets/admin.css?v=792b4469" />
-  <link rel="manifest" href="manifest.webmanifest?v=792b4469" />
+  <link rel="stylesheet" href="assets/app.css?v=3fb18fd8" />
+  <link rel="stylesheet" href="assets/admin.css?v=3fb18fd8" />
+  <link rel="manifest" href="manifest.webmanifest?v=3fb18fd8" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=792b4469" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=792b4469" />
-  <script>window.ERAS_VER = '792b4469';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3fb18fd8" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=3fb18fd8" />
+  <script>window.ERAS_VER = '3fb18fd8';</script>
 </head>
 <body class="admin-root">
   <div id="pinOverlay" class="overlay">
@@ -26,7 +26,20 @@
       <div class="privacy hidden" id="pinHint"></div>
       <div class="err" id="pinErr"></div>
       <button class="btn-wide" type="submit">登入</button>
-      <p class="privacy" style="margin-top:14px">測試版：密碼寫在程式設定中，只能防止誤入，不具資安保護。正式上線須改由院內帳號驗證身分。</p>
+      <p class="privacy" style="margin-top:14px">密碼由 ERAS 後台加密比對。第一次登入請改成自己的密碼；忘記密碼請洽管理者重設。</p>
+    </form>
+  </div>
+
+  <div id="myPinOverlay" class="overlay hidden">
+    <form class="login" id="myPinForm" autocomplete="off">
+      <h1>修改密碼</h1>
+      <p class="sub" id="myPinSub">請輸入目前密碼，再設定新的密碼（6～12 位數字）</p>
+      <div class="field"><label for="pinOld">目前密碼</label><input id="pinOld" type="password" inputmode="numeric" /></div>
+      <div class="field"><label for="pinNew">新密碼</label><input id="pinNew" type="password" inputmode="numeric" /></div>
+      <div class="field"><label for="pinNew2">再輸入一次新密碼</label><input id="pinNew2" type="password" inputmode="numeric" /></div>
+      <div class="err" id="myPinErr"></div>
+      <button class="btn-wide" type="submit">確定修改</button>
+      <button class="btn-wide ghost" type="button" id="myPinCancel" style="margin-top:8px">取消</button>
     </form>
   </div>
 
@@ -34,6 +47,7 @@
     <div class="topbar-inner">
       <div class="brand">ERAS 團隊<small id="whoRole">大腸直腸手術 ERAS 照護紀錄</small></div>
       <a class="tb-btn" id="lnkPatient" href="index.html" style="text-decoration:none">開啟病人端</a>
+      <button class="tb-btn" id="btnMyPin" type="button">修改密碼</button>
       <button class="tb-btn" id="btnTeamLogout" type="button">登出</button>
     </div>
     <div class="test-banner" id="modeBanner"></div>
@@ -42,11 +56,9 @@
   <div class="admin-wrap">
     <div class="tabs" role="tablist">
       <button class="tab on" data-tab="care" type="button">照護紀錄</button>
-      <button class="tab adm" data-tab="questions" type="button">病人提問 <span class="badge hidden" id="qBadge"></span></button>
-      <button class="tab adm" data-tab="followup" type="button">出院追蹤回報 <span class="badge hidden" id="fuBadge"></span></button>
-      <button class="tab adm" data-tab="careall" type="button">照護紀錄總表</button>
       <button class="tab adm" data-tab="survey" type="button">滿意度問卷</button>
-      <button class="tab adm" data-tab="apais" type="button">APAIS 量表</button>
+      <button class="tab adm" data-tab="careall" type="button">照護紀錄總表</button>
+      <button class="tab adm" data-tab="teachback" type="button">Teach-back 理解查核表</button>
       <button class="tab adm" data-tab="records" type="button">衛教觀看紀錄</button>
       <button class="tab adm" data-tab="research" type="button">研究資料</button>
       <button class="tab adm" data-tab="review" type="button">內容審核狀態</button>
@@ -72,7 +84,6 @@
           <button class="btn ghost" type="button" id="btnCsvPt">下載 Excel（CSV）</button></div>
         <div class="card pt-card" id="ptCard"></div>
         <div class="card rate-card" id="careRate"></div>
-        <div class="card hidden" id="tbCard"></div>
         <h3 class="sec-h" id="careHead"></h3>
         <p class="hint">項目依健保署「術後加速康復推廣計畫」附件七大腸直腸重大手術執行項目清單（CRS01，115/8/4 修正，PDF 第 26–28 頁）。各項目的負責職類為暫定分工，待 ERAS 團隊確認。每次儲存都會留下一筆紀錄並顯示執行時間；執行率以每個項目最新一筆紀錄計算。</p>
         <label class="scope hidden" id="careScopeWrap"><input type="checkbox" id="careScope" /> 顯示全部項目（代其他職類登錄）</label>
@@ -88,61 +99,8 @@
       </div>
     </section>
 
-    <!-- 病人提問（個管師） -->
-    <section class="pane hidden" id="pane-questions">
-      <div class="toolbar">
-        <input type="search" id="qq" placeholder="搜尋姓名、病歷號、電話或問題" />
-        <select id="qStatus" class="select" style="width:auto"><option value="">全部狀態</option><option>待回覆</option><option>已聯絡</option><option>已結案</option></select>
-        <span class="grow"></span>
-        <button type="button" class="btn ghost" id="btnCopyQ">複製提問清單（可貼到 Excel）</button>
-      </div>
-      <textarea id="copyBoxQ" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
-      <p class="hint">測試版：只看得到在這台裝置送出的提問。正式上線需改存院內伺服器，個管師才能收到所有病人的提問；電話與 Email 屬個人資料，請依院內規定使用。</p>
-      <div id="qList"></div>
-      <p class="empty hidden" id="qEmpty">目前沒有病人提問。</p>
-    </section>
 
-    <!-- 出院後 30 天自我回報（個管師） -->
-    <section class="pane hidden" id="pane-followup">
-      <div class="toolbar">
-        <input type="search" id="fuq" placeholder="搜尋姓名或病歷號" />
-        <label><input type="checkbox" id="fuOnly" /> 只看有警訊或未處理</label>
-        <span class="grow"></span>
-        <button type="button" class="btn ghost" id="btnCopyFu">複製回報（可貼到 Excel）</button>
-      </div>
-      <textarea id="copyBoxFu" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
-      <p class="hint">病人出院後在 App 回報疼痛（0–10 分）、噁心嘔吐、進食、排氣排便、活動、傷口、發燒與再次就醫情形。紅色列為有警訊的回報（疼痛 ≥ 7 分、噁心嘔吐影響進食、幾乎吃不下、沒有排氣排便、傷口異常、發燒）；有警訊或再次就醫者預設為「未處理」。題目與警訊條件為草案，待團隊確認。附件七「出院追蹤」2–5 項仍請個管師於照護紀錄登錄。測試版只看得到這台裝置的回報。</p>
-      <div class="table-wrap">
-        <table class="grid" id="tblFu"><thead><tr></tr></thead><tbody></tbody></table>
-        <p class="empty hidden" id="fuEmpty">目前沒有出院後回報。</p>
-      </div>
-    </section>
 
-    <!-- 滿意度問卷（個管師） -->
-    <section class="pane hidden" id="pane-apais">
-      <div class="toolbar">
-        <input type="search" id="apq" placeholder="搜尋姓名或病歷號" />
-        <span class="grow"></span>
-        <button type="button" class="btn ghost" id="btnCopyAp">複製 APAIS 結果（可貼到 Excel）</button>
-      </div>
-      <textarea id="copyBoxAp" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
-      <p class="hint">APAIS 6 題，每題 1–5 分。焦慮分數＝第 1、2、4、5 題加總（4–20），≥ 11 分以紅字標示；資訊需求分數＝第 3、6 題加總（2–10）。中文題目採 Wu 等（2020）中文版，簡轉繁字形；臺灣使用授權、選項兩端文字待確認。每位病人每個時間點只收一次，送出後不能修改。前測（門診後）須在衛教介入前完成：病人登入後若未填前測，系統先要求填寫，填完才開始播放衛教影片；「前測時機」標示填寫當下是否已看過任何衛教（⚠ 衛教後＝基線可能受污染，分析時須另行處理）。</p>
-      <h3 class="sec-h" style="margin-top:4px">各時間點統計</h3>
-      <div class="table-wrap" style="margin-bottom:16px">
-        <table class="grid" id="tblApSum">
-          <thead><tr><th>時間點</th><th class="num">填答人數</th><th class="num">焦慮分數 平均 ± 標準差</th><th class="num">焦慮 ≥ 11 分</th><th class="num">資訊需求 平均 ± 標準差</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <h3 class="sec-h" style="margin-top:4px">每位病人兩個時間點</h3>
-      <div class="table-wrap">
-        <table class="grid" id="tblAp">
-          <thead><tr></tr></thead>
-          <tbody></tbody>
-        </table>
-        <p class="empty hidden" id="apEmpty">目前沒有 APAIS 資料。</p>
-      </div>
-    </section>
 
     <section class="pane hidden" id="pane-survey">
       <div class="toolbar">
@@ -198,6 +156,18 @@
         </table>
         <p class="empty hidden" id="careAllEmpty">尚無照護紀錄。</p>
       </div>
+    </section>
+
+    <!-- Teach-back 理解查核表（個管師） -->
+    <section class="pane hidden" id="pane-teachback">
+      <form class="toolbar mrn-bar" id="tbMrnForm" autocomplete="off">
+        <label for="tbMrn"><b>病人病歷號</b></label>
+        <input id="tbMrn" type="text" maxlength="20" placeholder="輸入病歷號" />
+        <button class="btn" type="submit">查詢</button>
+        <span class="err" id="tbMrnErr"></span>
+      </form>
+      <div id="tbEmpty" class="card empty-card">請輸入病人病歷號，再填寫 Teach-back 理解查核表。</div>
+      <div class="card hidden" id="tbCard"></div>
     </section>
 
     <!-- 觀看紀錄 -->
@@ -308,11 +278,10 @@
           <tr><td>總觀看時間</td><td>同一位病人所有項目「觀看時間」的加總。</td><td>由上述欄位計算</td></tr>
           <tr><td>主要項目已看</td><td>主線項目中觀看次數 ≥ 1 的項目數，除以主線項目總數。補充說明（分流）項目不列入分母。</td><td>由上述欄位計算</td></tr>
           <tr><td>主要項目已完成</td><td>主線項目中「完成」的項目數 ÷ 主線項目總數。完成＝影片播放到最後（多段影片須播完最後一段；影片無法播放時，聽完文字朗讀視同看完；無影片項目進入即算）<b>且</b>該項目「理解自我檢核」全部打勾（病人自評，非醫護人員評核，不列入衛教理解達成率）。檢核表要等影片看完才能勾選；取消任一勾選即恢復為未完成。</td><td>病人端影片播放結束事件、理解自我檢核勾選</td></tr>
-          <tr><td>衛教理解達成率</td><td>沿用膝關節 App 架構（原依 11/19 論文計畫書）；大腸直腸版 15 題皆為草案，待團隊審定：ERAS 個管師以 teach-back 理解查核表評估五個衛教階段各 3 項、共 15 項核心確認項目，各項評為已理解、部分理解、尚未理解或未評估（須記錄原因）。<b>首次通過率</b>＝首次評為「已理解」項目數 ÷ 15 × 100%；<b>再次衛教後達成率</b>＝最後一次評為「已理解」項目數 ÷ 15 × 100%。未評估項目不視為已理解，也不自分母排除，另列數量與原因。病人在 App 內的勾選式自我檢核不列入。</td><td>團隊端「照護紀錄」頁之 Teach-back 理解查核表（個管師）</td></tr>
+          <tr><td>衛教理解達成率</td><td>沿用膝關節 App 架構（原依 11/19 論文計畫書）；大腸直腸版 15 題皆為草案，待團隊審定：ERAS 個管師以 teach-back 理解查核表評估五個衛教階段各 3 項、共 15 項核心確認項目，各項評為已理解、部分理解、尚未理解或未評估（須記錄原因）。<b>首次通過率</b>＝首次評為「已理解」項目數 ÷ 15 × 100%；<b>再次衛教後達成率</b>＝最後一次評為「已理解」項目數 ÷ 15 × 100%。未評估項目不視為已理解，也不自分母排除，另列數量與原因。病人在 App 內的勾選式自我檢核不列入。</td><td>團隊端「Teach-back 理解查核表」分頁（個管師）</td></tr>
           <tr><td>App 使用情形</td><td>T0 至 T1 期間：五個衛教階段（不含開場、結語）各自的影片播放次數（影片從頭開始播放即計 1 次）、觀看日期數、首次與最後觀看時間、完成之主要項目數與完成之衛教階段數（該階段主要項目全部完成；開場、結語不列入）。<b>再次衛教（自主複習）次數</b>：教導病人或家屬於任何時間、不限次數回 App 複習；T0 至 T1 期間各衛教項目第 2 次以後的觀看各計 1 次（有影片的項目以影片從頭播放次數計，無影片的項目以進入次數計），另列複習日數（首次觀看日以外的觀看日數）。teach-back 的「再次評估項目數」另列，不與自主複習混用。</td><td>病人端播放紀錄、teach-back 查核表</td></tr>
           <tr><td>ERAS 清單執行率</td><td>每個項目取最新一筆紀錄，狀態為「已執行」的項目數 ÷ 清單項目總數（大腸直腸重大手術 53 項）。尚未紀錄的項目視為未執行。健保支付規範要求達 60% 以上；官方是否排除「不適用」項目，待確認。</td><td>ERAS 團隊照護紀錄</td></tr>
           <tr><td>滿意度平均分數</td><td>院內現行 ERAS 病人滿意度調查表，非常滿意 5 分～非常不滿意 1 分（網頁設定）。各題平均＝分數加總 ÷ 該題填答人數；「滿意＋非常滿意」比率＝選這兩項的人數 ÷ 該題填答人數。第 16 題僅曾有手術經驗者作答。每位病人（病歷號＋門診日期）保留最後一次填寫的答案。</td><td>病人端出院滿意度問卷</td></tr>
-          <tr id="defApais"><td>APAIS 焦慮／資訊需求分數</td><td>Amsterdam Preoperative Anxiety and Information Scale（Moerman et al., 1996）；中文題目採 Wu et al.（2020）。焦慮＝第 1、2、4、5 題加總（4–20），≥ 11 分為術前焦慮；資訊需求＝第 3、6 題加總（2–10）。時間點：門診後・衛教前（T1，前測，須於觀看任何衛教影片前完成）、手術前（T2）。焦慮總分與資訊需求分數於送出時計算並儲存。統計以該時間點有完整 6 題的填答者為分母。</td><td>病人端 APAIS 量表</td></tr>
           <tr><td>同一位病人</td><td>病歷號＋門診日期相同，視為同一位病人，多次登入的紀錄會累加。</td><td>登入資料</td></tr>
         </tbody>
       </table>
@@ -320,26 +289,23 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="assets/nodes.js?v=792b4469"></script>
-  <script src="assets/store.js?v=792b4469"></script>
-  <script src="assets/cloud.js?v=792b4469"></script>
-  <script src="assets/care_items.js?v=792b4469"></script>
-  <script src="assets/jrs_form.js?v=792b4469"></script>
-  <script src="assets/master_export.js?v=792b4469"></script>
-  <script src="assets/questions.js?v=792b4469"></script>
-  <script src="assets/notices.js?v=792b4469"></script>
-  <script src="assets/team.js?v=792b4469"></script>
-  <script src="assets/teachback.js?v=792b4469"></script>
-  <script src="assets/research.js?v=792b4469"></script>
-  <script src="assets/qadmin.js?v=792b4469"></script>
-  <script src="assets/followup.js?v=792b4469"></script>
-  <script src="assets/fadmin.js?v=792b4469"></script>
-  <script src="assets/survey.js?v=792b4469"></script>
-  <script src="assets/sadmin.js?v=792b4469"></script>
-  <script src="assets/apais.js?v=792b4469"></script>
-  <script src="assets/apadmin.js?v=792b4469"></script>
-  <script src="assets/admin.js?v=792b4469"></script>
-  <script src="assets/accounts.js?v=792b4469"></script>
-  <script src="assets/install.js?v=792b4469"></script>
+  <script src="assets/nodes.js?v=3fb18fd8"></script>
+  <script src="assets/store.js?v=3fb18fd8"></script>
+  <script src="assets/cloud.js?v=3fb18fd8"></script>
+  <script src="assets/care_items.js?v=3fb18fd8"></script>
+  <script src="assets/jrs_form.js?v=3fb18fd8"></script>
+  <script src="assets/master_export.js?v=3fb18fd8"></script>
+  <script src="assets/questions.js?v=3fb18fd8"></script>
+  <script src="assets/notices.js?v=3fb18fd8"></script>
+  <script src="assets/team.js?v=3fb18fd8"></script>
+  <script src="assets/teachback.js?v=3fb18fd8"></script>
+  <script src="assets/research.js?v=3fb18fd8"></script>
+  <script src="assets/followup.js?v=3fb18fd8"></script>
+  <script src="assets/survey.js?v=3fb18fd8"></script>
+  <script src="assets/sadmin.js?v=3fb18fd8"></script>
+  <script src="assets/apais.js?v=3fb18fd8"></script>
+  <script src="assets/admin.js?v=3fb18fd8"></script>
+  <script src="assets/accounts.js?v=3fb18fd8"></script>
+  <script src="assets/install.js?v=3fb18fd8"></script>
 </body>
 </html>

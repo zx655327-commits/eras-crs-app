@@ -49,12 +49,43 @@
         var ss = sid(); if (ss) { ss.setItem(ROLE_KEY, r.id); ss.setItem(ROLE_KEY + '_adm', res.admin ? '1' : ''); }
         enter(withAdmin(r, res.admin));
         Cloud.sync();
+        if (res.mustChange) openMyPin(true, pin);
       }).catch(function () { btn.disabled = false; $('pinErr').textContent = '無法連線到後台，請確認網路後再試。'; });
       return;
     }
     $('pinErr').textContent = '尚未設定後台網址（store.js 的 cloudUrl），無法登入。';
   });
+  /* 自己修改密碼（任何職類登入後都可改；用初次密碼登入時強制先改） */
+  var myPinForced = false;
+  function openMyPin(forced, oldPin) {
+    myPinForced = !!forced;
+    $('pinOld').value = oldPin || ''; $('pinNew').value = ''; $('pinNew2').value = ''; $('myPinErr').textContent = '';
+    $('myPinSub').textContent = forced ? '您使用的是初次登入密碼，請先設定自己的新密碼（6～12 位數字）才能繼續使用。' : '請輸入目前密碼，再設定新的密碼（6～12 位數字）';
+    $('myPinCancel').classList.toggle('hidden', !!forced);
+    $('myPinOverlay').classList.remove('hidden');
+    (oldPin ? $('pinNew') : $('pinOld')).focus();
+  }
+  $('btnMyPin').addEventListener('click', function () {
+    if (!(Cloud && Cloud.enabled && Cloud.who())) { alert('請先登入。'); return; }
+    openMyPin(false);
+  });
+  $('myPinCancel').addEventListener('click', function () { if (!myPinForced) $('myPinOverlay').classList.add('hidden'); });
+  $('myPinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var o = $('pinOld').value, n = $('pinNew').value, n2 = $('pinNew2').value, btn = this.querySelector('button[type=submit]');
+    if (!o) { $('myPinErr').textContent = '請輸入目前密碼。'; return; }
+    if (!/^\d{6,12}$/.test(n)) { $('myPinErr').textContent = '新密碼需為 6～12 位數字。'; return; }
+    if (n !== n2) { $('myPinErr').textContent = '兩次輸入的新密碼不一樣。'; return; }
+    btn.disabled = true; $('myPinErr').textContent = '處理中…';
+    Cloud.changePin(o, n).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok) { $('myPinErr').textContent = (res && res.msg) || '修改失敗，請再試一次。'; return; }
+      myPinForced = false; $('myPinOverlay').classList.add('hidden');
+      alert('密碼已修改，下次請用新密碼登入。');
+    }).catch(function () { btn.disabled = false; $('myPinErr').textContent = '無法連線到後台，請確認網路後再試。'; });
+  });
   $('btnTeamLogout').addEventListener('click', function () {
+    $('myPinOverlay').classList.add('hidden'); myPinForced = false;
     var ss = sid(); if (ss) { ss.removeItem(ROLE_KEY); ss.removeItem(ROLE_KEY + '_adm'); }
     if (Cloud) Cloud.signOut();
     state.role = null; state.mrn = null;
@@ -116,16 +147,6 @@
     } else info.textContent = '這台裝置上沒有此病歷號的衛教觀看紀錄。';
     card.appendChild(info);
     profEditor(card);
-    if (window.ERAS_QUESTIONS) {
-      var qs = window.ERAS_QUESTIONS.list().filter(function (q) { return q.mrn === state.mrn; });
-      if (qs.length) {
-        var qi = document.createElement('div'); qi.className = 'pt-info';
-        var pend = qs.filter(function (q) { return q.status === '待回覆'; }).length;
-        qi.textContent = '病人提問 ' + qs.length + ' 則' + (pend ? '（待回覆 ' + pend + ' 則，請個管師至「病人提問」查看）' : '');
-        if (pend) qi.style.color = 'var(--red)';
-        card.appendChild(qi);
-      }
-    }
     $('careHead').textContent = state.role.name + '｜ERAS 個案照護執行項目';
     var sc = $('careScopeWrap'); if (sc) sc.classList.toggle('hidden', !!state.role.admin);
     renderItems();

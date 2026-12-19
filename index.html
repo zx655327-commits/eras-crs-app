@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>大腸直腸手術ERAS影音衛教個管師</title>
-  <link rel="stylesheet" href="assets/app.css?v=792b4469" />
-  <link rel="manifest" href="manifest.webmanifest?v=792b4469" />
+  <link rel="stylesheet" href="assets/app.css?v=3fb18fd8" />
+  <link rel="manifest" href="manifest.webmanifest?v=3fb18fd8" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=792b4469" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=792b4469" />
-  <script>window.ERAS_VER = '792b4469';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3fb18fd8" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=3fb18fd8" />
+  <script>window.ERAS_VER = '3fb18fd8';</script>
 </head>
 <body>
   <!-- 登入 -->
@@ -101,11 +101,6 @@
         <p class="ap-note" id="progTip">五個衛教階段；每一項看完影片並完成自我檢核，就會打勾。<b>任何時間、不限次數都可以回來複習。</b></p>
         <div id="progList" aria-describedby="progTip"></div>
       </div>
-      <div class="card sv-card fu-card" id="fuCard">
-        <h3>🏠 出院後 30 天自我回報</h3>
-        <p id="fuStatus"></p>
-        <button type="button" class="btn-wide" id="btnFollowup">填寫今天的回報</button>
-      </div>
       <div class="card ap-card" id="apaisCard">
         <h3>🩺 術前心情量表（APAIS）</h3>
         <p class="ap-note">共 6 題，約 1 分鐘。請在下列兩個時間各填一次。</p>
@@ -142,57 +137,6 @@
   </main>
 
 
-  <!-- 我有疑問 -->
-  <button type="button" class="ask-fab" id="btnAsk" aria-haspopup="dialog">💬 我有疑問</button>
-  <div id="askOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-    <div class="login ask-box">
-      <div class="ask-head"><h1 id="askTitle">我有疑問</h1><button type="button" class="ask-x" id="askClose" aria-label="關閉">✕</button></div>
-      <div class="ask-urgent">這裡不是急診管道。若有胸痛、呼吸困難、意識不清、大量出血等緊急狀況，請立即撥打 119 或到急診就醫。</div>
-      <div id="askFormWrap">
-        <form id="askForm" autocomplete="on" novalidate>
-          <p class="sub" id="askAbout"></p>
-          <div class="field">
-            <label for="askText">您的問題（打字，或用下方語音）</label>
-            <textarea id="askText" rows="4" maxlength="1000" placeholder="例如：我有吃抗凝血劑，手術前幾天要停？"></textarea>
-          </div>
-          <div class="ask-voice">
-            <button type="button" class="ask-mini" id="btnRec">🎤 按此錄音</button>
-            <button type="button" class="ask-mini hidden" id="btnDictate">🗣 語音轉文字</button>
-            <span class="ask-note" id="askRecTime"></span>
-          </div>
-          <div class="ask-note" id="askRecHint">錄音最長 90 秒，個管師可以直接聽您的聲音。</div>
-          <div class="field ask-file" id="askFileWrap">
-            <label for="askFile" class="ask-file-btn">🎙 用手機錄音／選擇語音檔</label>
-            <input id="askFile" class="ask-file-input" type="file" accept="audio/*" capture />
-          </div>
-          <div class="ask-audio hidden" id="askAudioBox"></div>
-          <div class="ask-row">
-            <div class="field"><label for="askPhone">聯絡電話</label><input id="askPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0912345678" /></div>
-            <div class="field"><label for="askEmail">Email</label><input id="askEmail" type="email" maxlength="80" autocomplete="email" placeholder="name@example.com" /></div>
-          </div>
-          <div class="ask-note" style="margin:-8px 0 12px">電話或 Email 至少填寫一項。</div>
-          <div class="ask-row">
-            <div class="field"><label for="askWho">提問者</label><select id="askWho" class="ask-select"><option>病人本人</option><option>家屬或照顧者</option></select></div>
-            <div class="field"><label for="askTime">方便聯絡時段</label><select id="askTime" class="ask-select"><option>不限</option><option>上午</option><option>下午</option><option>晚上</option></select></div>
-          </div>
-          <label class="ask-agree"><input type="checkbox" id="askAgree" /> 我同意 ERAS 個管師以上述電話或 Email 與我聯絡。</label>
-          <div class="err" id="askErr"></div>
-          <button type="submit" class="btn-wide">送出問題</button>
-        </form>
-      </div>
-      <div id="askDone" class="hidden ask-done">
-        <p class="ask-ok">已送出，個管師會盡快與您聯絡。</p>
-        <p class="ask-note">實際停藥、禁食與用藥，請以醫護人員給您的指示為準。</p>
-        <button type="button" class="btn-wide" id="askAgain">再問一個問題</button>
-        <button type="button" class="btn-wide btn-demo" id="askDoneClose">回到衛教影片</button>
-      </div>
-      <div id="askMineWrap" class="hidden">
-        <h2 class="ask-h2">我的提問</h2>
-        <ul class="ask-mine" id="askMine"></ul>
-      </div>
-    </div>
-  </div>
-
   <!-- 出院滿意度問卷 -->
   <div id="apOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="apTitle">
     <div class="login ask-box sv-box">
@@ -206,27 +150,12 @@
       </div>
       <div id="apThanks" class="hidden ask-done">
         <h2>已收到，謝謝您！</h2>
-        <p>如果您很擔心麻醉或手術，請直接告訴醫護人員，或按右下角「我有疑問」。</p>
+        <p>如果您很擔心麻醉或手術，請直接告訴醫護人員。</p>
         <button type="button" class="btn-wide" id="apThanksClose">回到衛教影片</button>
       </div>
     </div>
   </div>
 
-  <div id="fuOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fuTitle">
-    <div class="login ask-box sv-box">
-      <div class="ask-head"><h1 id="fuTitle">出院後自我回報</h1><button type="button" class="ask-x" id="fuClose" aria-label="關閉">✕</button></div>
-      <div id="fuFormWrap">
-        <p class="sub">請依今天的情形回答。<b>若突然胸痛、呼吸喘，請不要填寫，立即撥打 119。</b></p>
-        <div id="fuForm"></div>
-        <div class="err" id="fuErr"></div>
-        <button type="button" class="btn-wide" id="fuSubmit">送出回報</button>
-      </div>
-      <div id="fuDone" class="ask-done hidden">
-        <p id="fuAlert"></p>
-        <button type="button" class="btn-wide" id="fuDoneClose">完成</button>
-      </div>
-    </div>
-  </div>
 
   <div id="svOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="svTitle">
     <div class="login ask-box sv-box">
@@ -239,21 +168,20 @@
       </div>
       <div id="svThanks" class="hidden ask-done">
         <p class="ask-ok">謝謝您的填寫！</p>
-        <p class="ask-note">祝您早日康復。出院後若有疑問，可按右下角「我有疑問」。</p>
+        <p class="ask-note">祝您早日康復。出院後若有疑問，請與 ERAS 個管師聯絡。</p>
         <button type="button" class="btn-wide" id="svThanksClose">回到衛教影片</button>
       </div>
     </div>
   </div>
 
-  <script src="assets/nodes.js?v=792b4469"></script>
-  <script src="assets/store.js?v=792b4469"></script>
-  <script src="assets/cloud.js?v=792b4469"></script>
-  <script src="assets/apais.js?v=792b4469"></script>
-  <script src="assets/followup.js?v=792b4469"></script>
-  <script src="assets/app.js?v=792b4469"></script>
-  <script src="assets/questions.js?v=792b4469"></script>
-  <script src="assets/ask.js?v=792b4469"></script>
-  <script src="assets/survey.js?v=792b4469"></script>
-  <script src="assets/install.js?v=792b4469"></script>
+  <script src="assets/nodes.js?v=3fb18fd8"></script>
+  <script src="assets/store.js?v=3fb18fd8"></script>
+  <script src="assets/cloud.js?v=3fb18fd8"></script>
+  <script src="assets/apais.js?v=3fb18fd8"></script>
+  <script src="assets/followup.js?v=3fb18fd8"></script>
+  <script src="assets/app.js?v=3fb18fd8"></script>
+  <script src="assets/questions.js?v=3fb18fd8"></script>
+  <script src="assets/survey.js?v=3fb18fd8"></script>
+  <script src="assets/install.js?v=3fb18fd8"></script>
 </body>
 </html>

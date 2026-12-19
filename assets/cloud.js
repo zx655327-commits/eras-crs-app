@@ -187,6 +187,15 @@
       if (!URL || !w) return Promise.reject(new Error('尚未登入'));
       return post({ action: 'admin', who: w, op: op, target: target, pin: pin });
     },
+    /* 自己修改密碼（需目前密碼）；成功後更新本次登入的密碼，後續同步不會失效 */
+    changePin: function (oldPin, newPin) {
+      var w = who();
+      if (!URL || !w) return Promise.reject(new Error('尚未登入'));
+      return post({ action: 'mypin', role: w.role, pin: oldPin, newPin: newPin }).then(function (res) {
+        if (res && res.ok && w.pin === oldPin) { try { sessionStorage.setItem(WHO_KEY, JSON.stringify({ role: w.role, pin: newPin })); } catch (e) {} }
+        return res;
+      });
+    },
     signOut: function () { try { sessionStorage.removeItem(WHO_KEY); } catch (e) {} },
     who: who,
     sync: sync,
