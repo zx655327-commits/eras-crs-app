@@ -145,3 +145,11 @@ td.fu-flag { color: #b91c1c; font-weight: 800; }
 .prof-x .prof-sub{grid-column:1/-1;margin-top:6px}
 .prof-x label{display:flex;flex-direction:column;gap:2px}
 .prof-x .x-hint{color:#64748b;font-size:.8em;font-weight:400}
+
+/* 2026-12-19 測試修正：團隊端頂部在手機上標題被擠成一直行、與按鈕重疊 → 標題獨占一行，按鈕排在下一行 */
+.topbar-inner { flex-wrap: wrap; }
+.topbar-inner .brand { flex: 1 1 260px; }
+@media (max-width: 700px) {
+  .topbar-inner .brand { flex-basis: 100%; }
+  .topbar-inner .tb-btn { font-size: .74em; padding: 6px 10px; }
+}

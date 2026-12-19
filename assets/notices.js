@@ -61,7 +61,7 @@
     '<div class="notice-act"><button type="button" class="btn" id="noticeAllRead">全部標示已讀</button>' +
     '<button type="button" class="btn-wide" id="noticeClose">關閉</button></div></div>';
   document.body.appendChild(ov);
-  $('noticeLimit').textContent = CFG.apiBase ? '' : '試用版：通知只會出現在同一台裝置上登入的職類；不同手機之間不會互相通知。';
+  $('noticeLimit').textContent = (CFG.apiBase || (window.ERAS_CLOUD && window.ERAS_CLOUD.enabled)) ? '' : '試用版：通知只會出現在同一台裝置上登入的職類；不同手機之間不會互相通知。';
 
   var toast = document.createElement('div'); toast.className = 'notice-toast hidden'; toast.id = 'noticeToast';
   toast.addEventListener('click', function () { toast.classList.add('hidden'); open(); });

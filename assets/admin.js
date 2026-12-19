@@ -27,7 +27,11 @@
     ? '展示版：資料皆為模擬，只存在您這台裝置的瀏覽器。'
     : CFG.apiBase
     ? '資料來源：院內伺服器（' + CFG.apiBase + '）'
-    : '測試版：只顯示「這台裝置」上的紀錄。正式上線需接院內伺服器，才能彙整所有病人與所有職類的紀錄。';
+    : (window.ERAS_CLOUD && window.ERAS_CLOUD.enabled) ? ''
+    : '尚未設定後台網址：只顯示「這台裝置」上的紀錄。';
+  $('modeBanner').classList.toggle('hidden', !$('modeBanner').textContent);
+  /* 正式版不顯示模擬資料與清除按鈕（避免誤刪後台資料）；只有展示版保留 */
+  var dz = document.querySelector('.danger-zone'); if (dz && !CFG.demo) dz.classList.add('hidden');
 
   /* 分頁 */
   document.querySelectorAll('.tab').forEach(function (t) {
