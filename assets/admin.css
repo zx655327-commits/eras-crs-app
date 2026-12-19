@@ -137,3 +137,11 @@ td.fu-flag { color: #b91c1c; font-weight: 800; }
 .prof-edit input, .prof-edit select { min-height: 40px; }
 .prof-sub { flex-basis: 100%; font-weight: bold; color: #134e4a; }
 .lock-on { color: #c00000; font-weight: bold; }
+
+/* 主責醫院總表欄位（可收合） */
+.prof-x{flex-basis:100%;width:100%;box-sizing:border-box;border:1px dashed #94a3b8;border-radius:10px;padding:6px 10px;margin:6px 0}
+.prof-x summary{cursor:pointer;font-weight:700;padding:4px 0}
+.prof-x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 14px;align-items:end;padding:4px 0 8px}
+.prof-x .prof-sub{grid-column:1/-1;margin-top:6px}
+.prof-x label{display:flex;flex-direction:column;gap:2px}
+.prof-x .x-hint{color:#64748b;font-size:.8em;font-weight:400}

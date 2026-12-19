@@ -144,13 +144,79 @@
     return o;
   }
   function clinicOf(m) { var v = Store.listPatients().filter(function (x) { return x.mrn === m; })[0]; return v ? v.clinicDate : ''; }
+  /* 主責醫院總表（Excel）欄位：可收合；空白的時間點匯出時自動帶入對應照護項目的第一次執行時間 */
+  function masterFields(f, x) {
+    var d = document.createElement('details'); d.className = 'prof-x';
+    var sm = document.createElement('summary'); sm.textContent = '主責醫院總表欄位（Excel 匯出用，點開填寫）'; d.appendChild(sm);
+    var g = document.createElement('div'); g.className = 'prof-x-grid'; d.appendChild(g);
+    var get = {};
+    function lab(t, el, hint) {
+      var l = document.createElement('label'); l.textContent = t; l.appendChild(el);
+      if (hint) { var h = document.createElement('small'); h.className = 'x-hint'; h.textContent = hint; l.appendChild(h); }
+      g.appendChild(l); return el;
+    }
+    function head(t) { var h = document.createElement('div'); h.className = 'prof-sub'; h.textContent = t; g.appendChild(h); }
+    function sel(list, val) {
+      var e = document.createElement('select'); e.className = 'select';
+      list.forEach(function (o) { var op = document.createElement('option'); op.value = o; op.textContent = o === '' ? '—' : o; e.appendChild(op); });
+      e.value = val == null ? '' : String(val); return e;
+    }
+    function txt(type, val, ph, extra) { var e = document.createElement('input'); e.type = type; e.value = val == null ? '' : val; if (ph) e.placeholder = ph; for (var k in extra || {}) e[k] = extra[k]; return e; }
+    function F(k, t, el, hint) { get[k] = lab(t, el, hint); }
+    var R = function (n) { var a = ['']; for (var i = 0; i <= n; i++) a.push(String(i)); return a; };
+    head('病人與手術');
+    F('asa', 'ASA 麻醉風險分級', sel(['', 'I', 'II', 'III', 'IV', 'V', 'VI'], x.asa), '空白時用門診第 11 項麻醉訪視填的 ASA');
+    F('cci', '查爾森共病指數（CCI）', txt('number', x.cci, '0～99', { min: 0, max: 99, step: 1 }));
+    F('opStart', '手術開始時間', txt('datetime-local', x.opStart));
+    F('opEnd', '手術結束時間', txt('datetime-local', x.opEnd));
+    F('icu', 'ICU 照護天數', txt('number', x.icu, '', { min: 0, max: 365, step: 1 }));
+    F('kind', '案件類別', sel(['ERAS案件', '背景案件'], x.kind || 'ERAS案件'));
+    var CLS = ['', 'R', 'I', 'C', 'O', 'S', 'RA', 'A', 'U'], GR = ['', 'I', 'II', 'IIIa', 'IIIb', 'IVa', 'IVb', 'V'];
+    function cxBlock(key, title) {
+      head(title);
+      F(key, '有無術後併發症', sel(['', '無', '有'], x[key]), '選「無」會在總表填 N/A；選「有」再填下面兩筆');
+      var slots = x[key + 'S'] || [];
+      get[key + 'S'] = [0, 1].map(function (i) {
+        var s = slots[i] || {}, n = i ? '次嚴重' : '最嚴重';
+        return { code: lab(n + '：併發症代碼', txt('text', s.code, '', { maxLength: 20 })),
+          cls: lab(n + '：分類（R/I/C/O/S/RA/A/U）', sel(CLS, s.cls)), grade: lab(n + '：嚴重度（Clavien-Dindo）', sel(GR, s.grade)) };
+      });
+    }
+    cxBlock('cxIn', '住院期間併發症');
+    cxBlock('cxOut', '出院 30 天內併發症');
+    head('結果面指標時間點');
+    F('foley', '尿管拔除時間', txt('datetime-local', x.foley));
+    F('reop', '住院期間再次手術時間', txt('datetime-local', x.reop), '沒有就留空');
+    F('drain', '最後一根引流管拔除時間', txt('datetime-local', x.drain), '未使用請留空');
+    F('clear', '術前最後飲用澄清液時間', txt('datetime-local', x.clear));
+    F('vas', '術後第一次下床疼痛指數（VAS 0～10）', sel(R(10), x.vas));
+    F('ponv', '術後病房噁心嘔吐（0 無／1 有不需治療／2 需治療）', sel(['', '0', '1', '2'], x.ponv));
+    F('enrol', '個管師收案時間', txt('datetime-local', x.enrol), '空白時用門診第 2 項（個管師教育與諮詢）第一次執行時間');
+    F('lastCall', '出院後最後連絡病人時間', txt('datetime-local', x.lastCall));
+    F('diet1', '營養師初次評估時間', txt('datetime-local', x.diet1), '空白時用門診第 6 項（營養諮詢）第一次執行時間');
+    F('eat1', '術後第一次經口進食時間', txt('datetime-local', x.eat1));
+    F('pt1', '物理治療師初次活動度評估時間', txt('datetime-local', x.pt1), '空白時用門診第 5 項（復健諮詢）第一次執行時間');
+    F('amb1', '術後第一次離床時間', txt('datetime-local', x.amb1), '空白時用手術後第 9 項（24 小時內離床）第一次執行時間');
+    F('re30op', '出院 30 天內再次手術時間', txt('datetime-local', x.re30op), '空白時用出院追蹤第 4 項填的日期');
+    F('re30adm', '出院 30 天內再次住院時間', txt('datetime-local', x.re30adm), '空白時用出院追蹤第 3 項填的日期');
+    F('re30er', '出院 30 天內再次入急診時間', txt('datetime-local', x.re30er), '空白時用出院追蹤第 5 項填的日期');
+    f.appendChild(d);
+    return function () {
+      var o = {};
+      Object.keys(get).forEach(function (k) {
+        if (Array.isArray(get[k])) o[k] = get[k].map(function (s) { return { code: s.code.value.trim(), cls: s.cls.value, grade: s.grade.value }; });
+        else o[k] = String(get[k].value || '').trim();
+      });
+      return o;
+    };
+  }
   function profEditor(card) {
     var p = profOf(state.mrn), saved = loadProf()[state.mrn];
     var f = document.createElement('div'); f.className = 'prof-edit';
     var sub = document.createElement('div'); sub.className = 'prof-sub'; sub.textContent = '主責醫院執行項目清單表頭'; f.appendChild(sub);
     function fld(label, el) { var l = document.createElement('label'); l.textContent = label; l.appendChild(el); f.appendChild(l); return el; }
     function inp(type, val, ph, max) { var e = document.createElement('input'); e.type = type; e.value = val || ''; if (ph) e.placeholder = ph; if (max) e.maxLength = max; return e; }
-    var cno = fld('案件號', inp('text', p.caseNo, '例：KCGMH-CRS01', 30)), dob = fld('出生年月日', inp('date', p.dob));
+    var cno = fld('案件號', inp('text', p.caseNo, '例：KCGMH_CRS-0001', 30)), dob = fld('出生年月日', inp('date', p.dob));
     var sex = document.createElement('select'); sex.className = 'select';
     ['', '男', '女'].forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x || '—'; sex.appendChild(o); });
     sex.value = p.sex || ''; fld('性別', sex);
@@ -176,13 +242,14 @@
       if (codeOf[sel.value]) nhi.value = codeOf[sel.value];
     });
     var proc = { get value() { return sel.value === OTHER ? procOther.value : sel.value; } };
+    var xGet = masterFields(f, p.x || {});
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '儲存表頭資料';
     var m = document.createElement('span'); m.className = 'cd-st';
     m.textContent = saved && saved.at ? '最後更新：' + ((roleById(saved.by) || { name: saved.by }).name) + ' ' + showIso(saved.at) : '健保碼與術式未填時，自動帶入門診第 1 項選的術式';
     b.addEventListener('click', function () {
       var all = loadProf();
       all[state.mrn] = { caseNo: cno.value.trim(), dob: dob.value, sex: sex.value, admDate: adm.value, surgDate: sd.value, dcDate: dcd.value,
-        nhiCode: nhi.value.trim(), procName: proc.value.trim(), by: state.role.id, at: new Date().toISOString() };
+        nhiCode: nhi.value.trim(), procName: proc.value.trim(), x: xGet(), by: state.role.id, at: new Date().toISOString() };
       try { localStorage.setItem(PROF_KEY, JSON.stringify(all)); } catch (e) {}
       if (Cloud && Cloud.enabled) Cloud.sync();
       renderPatient();
@@ -245,6 +312,25 @@
   function fileTag(m) { return (profOf(m).caseNo || m).replace(/[\\/:*?"<>|]/g, '_'); }
   function today() { return localNow().slice(0, 10); }
   function needAll(fn) { return function () { var ms = allMrns(); if (!ms.length) { alert('目前沒有任何病人資料。'); return; } fn(ms); }; }
+  function masterXlsx(ms, fname) {
+    if (!window.ERAS_MASTER) { alert('Excel 匯出元件未載入，請重新整理頁面。'); return; }
+    var rows = ms.map(function (m) {
+      var recs = loadCare().filter(function (x) { return x.mrn === m; });
+      return { mrn: m, p: profOf(m), recs: recs, last: latestByItem(recs), clinicDate: clinicOf(m) };
+    });
+    var bt = this; if (bt && bt.disabled !== undefined) { bt.disabled = true; var t0 = bt.textContent; bt.textContent = '產生中…'; }
+    window.ERAS_MASTER.build(rows).then(function (r) {
+      download(new Blob([r.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fname);
+      var auto = r.rows.filter(function (x) { return x.autoId; }).map(function (x) { return x.mrn + '→KCGMH_CRS-' + ('000' + x.idNum).slice(-4); });
+      var msg = [];
+      if (auto.length) msg.push('下列病人尚未填「案件號」，這次先自動編號（請到病人表頭補填，之後才不會變動）：\n' + auto.join('\n'));
+      if (r.overflow) msg.push('範本的公式只到第 98 列，超過的 ' + r.overflow + ' 位病人沒有自動計算指標，請分批匯出。');
+      if (msg.length) alert(msg.join('\n\n'));
+    }).catch(function (e) { alert('Excel 匯出失敗：' + (e && e.message || e)); })
+      .then(function () { if (bt && bt.disabled !== undefined) { bt.disabled = false; bt.textContent = t0; } });
+  }
+  $('btnXlsxPt').addEventListener('click', function () { if (state.mrn) masterXlsx.call(this, [state.mrn], '主責醫院總表_' + fileTag(state.mrn) + '_' + today() + '.xlsx'); });
+  $('btnXlsxAll').addEventListener('click', function () { var bt = this; needAll(function (ms) { masterXlsx.call(bt, ms, '主責醫院總表_大腸直腸_' + ms.length + '位_' + today() + '.xlsx'); })(); });
   $('btnJrsPt').addEventListener('click', function () { if (state.mrn) jrsPrint([state.mrn], 'ERAS 執行項目清單_' + fileTag(state.mrn)); });
   $('btnJrsDocPt').addEventListener('click', function () { if (state.mrn) jrsWord([state.mrn], 'ERAS執行項目清單_' + fileTag(state.mrn) + '.doc'); });
   $('btnCsvPt').addEventListener('click', function () { if (state.mrn) downloadCsv(csvRows([state.mrn]), 'ERAS執行項目清單_' + state.mrn + '_' + today() + '.csv'); });

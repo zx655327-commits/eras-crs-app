@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <title>ERAS 團隊登入</title>
-  <link rel="stylesheet" href="assets/app.css?v=4bb25bfb" />
-  <link rel="stylesheet" href="assets/admin.css?v=4bb25bfb" />
-  <link rel="manifest" href="manifest.webmanifest?v=4bb25bfb" />
+  <link rel="stylesheet" href="assets/app.css?v=fe3d2339" />
+  <link rel="stylesheet" href="assets/admin.css?v=fe3d2339" />
+  <link rel="manifest" href="manifest.webmanifest?v=fe3d2339" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4bb25bfb" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=4bb25bfb" />
-  <script>window.ERAS_VER = '4bb25bfb';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=fe3d2339" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=fe3d2339" />
+  <script>window.ERAS_VER = 'fe3d2339';</script>
 </head>
 <body class="admin-root">
   <div id="pinOverlay" class="overlay">
@@ -68,6 +68,7 @@
         <div class="toolbar"><span class="grow"></span>
           <button class="btn" type="button" id="btnJrsPt">🖨 主責醫院格式（列印／PDF）</button>
           <button class="btn ghost" type="button" id="btnJrsDocPt">主責醫院格式（Word）</button>
+          <button class="btn ghost" type="button" id="btnXlsxPt">主責醫院總表（Excel）</button>
           <button class="btn ghost" type="button" id="btnCsvPt">下載 Excel（CSV）</button></div>
         <div class="card pt-card" id="ptCard"></div>
         <div class="card rate-card" id="careRate"></div>
@@ -178,6 +179,7 @@
       <div class="toolbar">
         <button type="button" class="btn" id="btnJrsAll">🖨 主責醫院格式：列印全部病人（每人一份）</button>
         <button type="button" class="btn ghost" id="btnJrsDocAll">主責醫院格式：下載全部 Word</button>
+        <button type="button" class="btn ghost" id="btnXlsxAll">主責醫院總表：全部病人（Excel）</button>
         <button type="button" class="btn ghost" id="btnCsvAll">下載全部病人執行清單（Excel）</button>
       </div>
       <textarea id="copyBoxCare" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
@@ -318,25 +320,26 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="assets/nodes.js?v=4bb25bfb"></script>
-  <script src="assets/store.js?v=4bb25bfb"></script>
-  <script src="assets/cloud.js?v=4bb25bfb"></script>
-  <script src="assets/care_items.js?v=4bb25bfb"></script>
-  <script src="assets/jrs_form.js?v=4bb25bfb"></script>
-  <script src="assets/questions.js?v=4bb25bfb"></script>
-  <script src="assets/notices.js?v=4bb25bfb"></script>
-  <script src="assets/team.js?v=4bb25bfb"></script>
-  <script src="assets/teachback.js?v=4bb25bfb"></script>
-  <script src="assets/research.js?v=4bb25bfb"></script>
-  <script src="assets/qadmin.js?v=4bb25bfb"></script>
-  <script src="assets/followup.js?v=4bb25bfb"></script>
-  <script src="assets/fadmin.js?v=4bb25bfb"></script>
-  <script src="assets/survey.js?v=4bb25bfb"></script>
-  <script src="assets/sadmin.js?v=4bb25bfb"></script>
-  <script src="assets/apais.js?v=4bb25bfb"></script>
-  <script src="assets/apadmin.js?v=4bb25bfb"></script>
-  <script src="assets/admin.js?v=4bb25bfb"></script>
-  <script src="assets/accounts.js?v=4bb25bfb"></script>
-  <script src="assets/install.js?v=4bb25bfb"></script>
+  <script src="assets/nodes.js?v=fe3d2339"></script>
+  <script src="assets/store.js?v=fe3d2339"></script>
+  <script src="assets/cloud.js?v=fe3d2339"></script>
+  <script src="assets/care_items.js?v=fe3d2339"></script>
+  <script src="assets/jrs_form.js?v=fe3d2339"></script>
+  <script src="assets/master_export.js?v=fe3d2339"></script>
+  <script src="assets/questions.js?v=fe3d2339"></script>
+  <script src="assets/notices.js?v=fe3d2339"></script>
+  <script src="assets/team.js?v=fe3d2339"></script>
+  <script src="assets/teachback.js?v=fe3d2339"></script>
+  <script src="assets/research.js?v=fe3d2339"></script>
+  <script src="assets/qadmin.js?v=fe3d2339"></script>
+  <script src="assets/followup.js?v=fe3d2339"></script>
+  <script src="assets/fadmin.js?v=fe3d2339"></script>
+  <script src="assets/survey.js?v=fe3d2339"></script>
+  <script src="assets/sadmin.js?v=fe3d2339"></script>
+  <script src="assets/apais.js?v=fe3d2339"></script>
+  <script src="assets/apadmin.js?v=fe3d2339"></script>
+  <script src="assets/admin.js?v=fe3d2339"></script>
+  <script src="assets/accounts.js?v=fe3d2339"></script>
+  <script src="assets/install.js?v=fe3d2339"></script>
 </body>
 </html>

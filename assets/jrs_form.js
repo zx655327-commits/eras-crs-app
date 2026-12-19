@@ -107,5 +107,13 @@
     'td.ph{text-align:center;text-decoration:underline}td.rate{background:#6FAC46;color:#fff}td.rv{padding-left:30%}' +
     '.btns{margin:10px}@media print{.btns{display:none}@page{size:A4;margin:12mm 8mm}}';
 
-  window.ERAS_JRS = { PHASES: PHASES, TOTAL: TOTAL, sheet: sheet, CSS: CSS };
+  /* 主責醫院總表（Excel）用：各階段已完成項數（計分方式同上） */
+  function counts(last) {
+    return PHASES.map(function (p) {
+      var n = 0; p.rows.forEach(function (row) { if (rowOut(row, last[row.id]).done) n++; });
+      return { name: p.name, done: n, total: p.rows.length };
+    });
+  }
+
+  window.ERAS_JRS = { PHASES: PHASES, TOTAL: TOTAL, sheet: sheet, counts: counts, CSS: CSS };
 })();
