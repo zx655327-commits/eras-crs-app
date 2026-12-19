@@ -89,14 +89,17 @@
     return v;
   }
 
-  /* 案件號：取最後一段數字（KCGMH_CRS-0012 → 12）；沒填的依序補上未用過的號碼 */
+  /* 案件號：取最後一段數字（KCGMH_CRS-0012 → 12）；沒填的照收案規則臨時補號：背景個案 1～10，ERAS 正式收案 11 起 */
   function assignIds(rows) {
-    var used = {};
-    rows.forEach(function (r) { r.idNum = caseNum(r.p && r.p.caseNo); if (r.idNum != null) used[r.idNum] = 1; });
-    var n = 1;
+    var used = {}, maxN = 10;
+    rows.forEach(function (r) { r.idNum = caseNum(r.p && r.p.caseNo); if (r.idNum != null) { used[r.idNum] = 1; if (r.idNum > maxN) maxN = r.idNum; } });
+    (window.ERAS_CASENO ? Object.keys((function () { var u = {}; try { var a = JSON.parse(localStorage.getItem('eras_crs_pt_profile_v1')) || {}; Object.keys(a).forEach(function (m) { var n = caseNum(a[m] && a[m].caseNo); if (n != null) u[n] = 1; }); } catch (e) {} return u; })()) : [])
+      .forEach(function (k) { used[k] = 1; if (+k > maxN) maxN = +k; });
     rows.forEach(function (r) {
       if (r.idNum != null) return;
-      while (used[n]) n++;
+      var bg = ((r.p && r.p.x) || {}).kind === '背景案件', n = null;
+      if (bg) { for (var i = 1; i <= 10; i++) if (!used[i]) { n = i; break; } }
+      if (n == null) n = ++maxN;
       r.idNum = n; r.autoId = true; used[n] = 1;
     });
   }

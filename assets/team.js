@@ -201,7 +201,7 @@
     F('re30adm', '出院 30 天內再次住院時間', txt('datetime-local', x.re30adm), '空白時用出院追蹤第 3 項填的日期');
     F('re30er', '出院 30 天內再次入急診時間', txt('datetime-local', x.re30er), '空白時用出院追蹤第 5 項填的日期');
     f.appendChild(d);
-    return function () {
+    var fn = function () {
       var o = {};
       Object.keys(get).forEach(function (k) {
         if (Array.isArray(get[k])) o[k] = get[k].map(function (s) { return { code: s.code.value.trim(), cls: s.cls.value, grade: s.grade.value }; });
@@ -209,14 +209,32 @@
       });
       return o;
     };
+    fn.kindEl = get.kind;
+    return fn;
   }
+  /* 案件號自動編號：背景案件 KCGMH_CRS-0001～0010（取最小未用號），ERAS 正式收案從 KCGMH_CRS-0011 起依序遞增 */
+  var CASE_PREFIX = 'KCGMH_CRS-', BG_MAX = 10;
+  function caseNumOf(s) { var m = /(\d+)\s*$/.exec(String(s || '')); return m ? parseInt(m[1], 10) : null; }
+  function fmtCase(n) { return CASE_PREFIX + ('000' + n).slice(-4); }
+  function usedCaseNums(exceptMrn) {
+    var all = loadProf(), u = {};
+    Object.keys(all).forEach(function (m) { if (m !== exceptMrn) { var n = caseNumOf(all[m] && all[m].caseNo); if (n != null) u[n] = m; } });
+    return u;
+  }
+  function nextCaseNo(kind, exceptMrn) {
+    var u = usedCaseNums(exceptMrn), n;
+    if (kind === '背景案件') { for (n = 1; n <= BG_MAX; n++) if (!u[n]) return fmtCase(n); return ''; }
+    n = BG_MAX; Object.keys(u).forEach(function (k) { if (+k > n) n = +k; });
+    return fmtCase(n + 1);
+  }
+  window.ERAS_CASENO = { next: nextCaseNo, num: caseNumOf, fmt: fmtCase, BG_MAX: BG_MAX };
   function profEditor(card) {
     var p = profOf(state.mrn), saved = loadProf()[state.mrn];
     var f = document.createElement('div'); f.className = 'prof-edit';
     var sub = document.createElement('div'); sub.className = 'prof-sub'; sub.textContent = '主責醫院執行項目清單表頭'; f.appendChild(sub);
     function fld(label, el) { var l = document.createElement('label'); l.textContent = label; l.appendChild(el); f.appendChild(l); return el; }
     function inp(type, val, ph, max) { var e = document.createElement('input'); e.type = type; e.value = val || ''; if (ph) e.placeholder = ph; if (max) e.maxLength = max; return e; }
-    var cno = fld('案件號', inp('text', p.caseNo, '例：KCGMH_CRS-0001', 30)), dob = fld('出生年月日', inp('date', p.dob));
+    var cno = fld('案件號', inp('text', p.caseNo, '自動編號', 30)), dob = fld('出生年月日', inp('date', p.dob));
     var sex = document.createElement('select'); sex.className = 'select';
     ['', '男', '女'].forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x || '—'; sex.appendChild(o); });
     sex.value = p.sex || ''; fld('性別', sex);
@@ -243,12 +261,27 @@
     });
     var proc = { get value() { return sel.value === OTHER ? procOther.value : sel.value; } };
     var xGet = masterFields(f, p.x || {});
+    /* 案件號尚未儲存過：自動帶入下一個號碼（按「儲存表頭資料」才正式占用）；改案件類別時重算 */
+    var autoNo = !p.caseNo;
+    function fillNo() { if (autoNo) cno.value = nextCaseNo(xGet.kindEl.value, state.mrn); }
+    fillNo();
+    cno.addEventListener('input', function () { autoNo = false; });
+    xGet.kindEl.addEventListener('change', fillNo);
+    var cnoHint = document.createElement('small'); cnoHint.className = 'x-hint';
+    cnoHint.textContent = autoNo ? '已自動帶入（背景個案 0001～0010；正式收案 0011 起），按「儲存表頭資料」後確定' : '';
+    cno.parentNode.appendChild(cnoHint);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '儲存表頭資料';
     var m = document.createElement('span'); m.className = 'cd-st';
     m.textContent = saved && saved.at ? '最後更新：' + ((roleById(saved.by) || { name: saved.by }).name) + ' ' + showIso(saved.at) : '健保碼與術式未填時，自動帶入門診第 1 項選的術式';
     b.addEventListener('click', function () {
+      var kind = xGet.kindEl.value, no = cno.value.trim(), n = caseNumOf(no);
+      if (!no) { no = nextCaseNo(kind, state.mrn); if (!no) { alert('背景個案編號 0001～0010 已用完，請手動輸入案件號。'); return; } cno.value = no; n = caseNumOf(no); }
+      var dup = n != null && usedCaseNums(state.mrn)[n];
+      if (dup && !confirm('案件號 ' + fmtCase(n) + ' 已經用在病歷號 ' + dup + '，確定仍要儲存嗎？')) return;
+      if (n != null && kind === '背景案件' && n > BG_MAX && !confirm('背景個案的案件號應在 0001～0010，目前是 ' + fmtCase(n) + '，確定仍要儲存嗎？')) return;
+      if (n != null && kind !== '背景案件' && n <= BG_MAX && !confirm('0001～0010 保留給背景個案，正式收案應從 0011 起，確定仍要儲存嗎？')) return;
       var all = loadProf();
-      all[state.mrn] = { caseNo: cno.value.trim(), dob: dob.value, sex: sex.value, admDate: adm.value, surgDate: sd.value, dcDate: dcd.value,
+      all[state.mrn] = { caseNo: no, dob: dob.value, sex: sex.value, admDate: adm.value, surgDate: sd.value, dcDate: dcd.value,
         nhiCode: nhi.value.trim(), procName: proc.value.trim(), x: xGet(), by: state.role.id, at: new Date().toISOString() };
       try { localStorage.setItem(PROF_KEY, JSON.stringify(all)); } catch (e) {}
       if (Cloud && Cloud.enabled) Cloud.sync();
