@@ -155,7 +155,27 @@
     ['', '男', '女'].forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x || '—'; sex.appendChild(o); });
     sex.value = p.sex || ''; fld('性別', sex);
     var adm = fld('入院日期', inp('date', p.admDate)), sd = fld('手術日期', inp('date', p.surgDate)), dcd = fld('出院日期', inp('date', p.dcDate));
-    var nhi = fld('手術健保碼', inp('text', p.nhiCode, '例：73045B', 12)), proc = fld('術式名稱', inp('text', p.procName, '', 80));
+    /* 術式名稱：下拉選單＝計畫 陸、二、(四) 大腸直腸重大手術診療項目（care_items.js ERAS_SURGERY_CODES）；選了自動帶入健保碼 */
+    var OTHER = '其他（自行輸入）';
+    var sel = document.createElement('select'); sel.className = 'select';
+    var codeOf = {};
+    [''].concat(window.ERAS_SURGERY_CODES || []).forEach(function (x) {
+      var o = document.createElement('option'), i = x.indexOf(' ');
+      o.value = i > 0 ? x.slice(i + 1) : x; o.textContent = x || '— 請選擇 —'; if (i > 0) codeOf[o.value] = x.slice(0, i);
+      sel.appendChild(o);
+    });
+    var oo = document.createElement('option'); oo.value = OTHER; oo.textContent = OTHER; sel.appendChild(oo);
+    var known = !p.procName || codeOf.hasOwnProperty(p.procName);
+    sel.value = known ? (p.procName || '') : OTHER;
+    fld('術式名稱', sel);
+    var procOther = fld('其他術式名稱', inp('text', known ? '' : p.procName, '', 80));
+    procOther.parentNode.classList.toggle('hidden', sel.value !== OTHER);
+    var nhi = fld('手術健保碼', inp('text', p.nhiCode, '例：73045B', 12));
+    sel.addEventListener('change', function () {
+      procOther.parentNode.classList.toggle('hidden', sel.value !== OTHER);
+      if (codeOf[sel.value]) nhi.value = codeOf[sel.value];
+    });
+    var proc = { get value() { return sel.value === OTHER ? procOther.value : sel.value; } };
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '儲存表頭資料';
     var m = document.createElement('span'); m.className = 'cd-st';
     m.textContent = saved && saved.at ? '最後更新：' + ((roleById(saved.by) || { name: saved.by }).name) + ' ' + showIso(saved.at) : '健保碼與術式未填時，自動帶入門診第 1 項選的術式';
