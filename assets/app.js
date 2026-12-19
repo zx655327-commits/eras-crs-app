@@ -370,6 +370,8 @@
   /* 無聲片段的旁白（2026-11-30 檢查發音：c01_2、c01_3 為圖卡轉成的無聲影片）：
    * 節點設定 clipSay[第幾段] ＝ 該段要朗讀的文字；影片播放時同步朗讀，朗讀沒結束前不跳下一段。 */
   var clipNarr = null;
+  var speechReady = false;   // 本次開啟頁面後，使用者點過畫面才算（手機規定朗讀必須由使用者動作開始）
+  function hasClipSay() { var n = NODES[state.id]; return !!(n && n.clipSay && n.clipSay[state.clip] && ('speechSynthesis' in window)); }
   function narrateClip() {
     var n = NODES[state.id], s = n.clipSay && n.clipSay[state.clip];
     if (!s || !('speechSynthesis' in window)) return;
@@ -378,7 +380,17 @@
     var u = new SpeechSynthesisUtterance(sayText(s));
     var v = speechSynthesis.getVoices().filter(function (x) { return /zh[-_]TW/i.test(x.lang); })[0];
     u.lang = 'zh-TW'; u.rate = state.rate; if (v) u.voice = v;
-    u.onend = u.onerror = function () { me.done = true; if (me.then) { var f = me.then; me.then = null; f(); } };
+    u.onend = function () { me.done = true; if (me.then) { var f = me.then; me.then = null; f(); } };
+    u.onerror = function (e) {
+      /* 手機擋下朗讀（未經點擊）：停住影片、回到開頭，請病人點一下再播放，避免看到沒有聲音的影片 */
+      if (e && e.error === 'not-allowed' && clipNarr === me && state.id === me.id && state.clip === me.clip) {
+        speechReady = false; me.done = true; me.then = null;
+        try { video.pause(); video.currentTime = 0; } catch (x) {}
+        showTap('🔊 點這裡開始播放（有旁白聲音）');
+        return;
+      }
+      u.onend();
+    };
     speechSynthesis.speak(u);
   }
   video.addEventListener('pause', function () {
@@ -641,6 +653,7 @@
     var n = NODES[state.id];
     guide(mediaMsg(n));
     if (n.videos && n.videos.length && !video.classList.contains('hidden')) {
+      if (hasClipSay() && !speechReady) { showTap('🔊 點這裡開始播放（有旁白聲音）'); return; }
       var pr = video.play();
       if (pr && pr.catch) pr.catch(function () { showTap('▶ 點這裡開始播放'); });
       return;
@@ -720,10 +733,13 @@
     if (r.videoDone && (video.classList.contains('hidden') || video.ended)) afterMedia(); else autoMedia();
   });
   // 第一次點擊時順便解鎖手機語音（iOS 需要使用者動作後才能朗讀）
-  document.addEventListener('pointerdown', function unlock() {
-    document.removeEventListener('pointerdown', unlock, true);
+  function unlockSpeech() {
+    if (speechReady) return;
+    speechReady = true;
     try { if ('speechSynthesis' in window && !state.speaking) speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
-  }, true);
+  }
+  document.addEventListener('pointerdown', unlockSpeech, true);
+  document.addEventListener('keydown', unlockSpeech, true);
   setAutoBtn(); guide();
 
   /* 關閉「我有疑問」或問卷後，自動導覽接著播放（模擬測試發現：關閉後影片停住、畫面沒有任何提示） */
