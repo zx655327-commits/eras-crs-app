@@ -247,6 +247,7 @@
 
   /* 內容審核 */
   function renderReview() {
+    if (!$('tblReview')) return;
     var tb = $('tblReview').querySelector('tbody'); tb.innerHTML = '';
     ORDER.forEach(function (k) {
       var n = NODES[k];

@@ -10,7 +10,6 @@
  */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  if (!$('tblRs')) return;
   var NODES = window.ERAS_NODES, STAGES = window.ERAS_EDU_STAGES, ORDER = window.ERAS_ORDER;
   var Store = window.ERAS_STORE, TB = window.ERAS_TEACHBACK;
   var MAINS = ORDER.filter(function (k) { return NODES[k].main; });
@@ -67,7 +66,7 @@
   }
 
   function render() {
-    if (!authed()) return;
+    if (!authed() || !$('tblRs')) return;
     var list = rows(), hr = $('tblRs').querySelector('thead tr'), tb = $('tblRs').querySelector('tbody');
     hr.innerHTML = ''; tb.innerHTML = '';
     head(true).forEach(function (h, i) { var c = document.createElement('th'); c.textContent = h; if (i > 2) c.className = 'num'; hr.appendChild(c); });
@@ -91,10 +90,8 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done('已複製，可貼到 Excel'); }, fallback);
     else fallback();
   }
-  $('btnRsCopyId').addEventListener('click', function () { copy(this, [head(false)].concat(rows().map(function (r) { return line(r, false); }))); });
-  $('btnRsCopy').addEventListener('click', function () { copy(this, [head(true)].concat(rows().map(function (r) { return line(r, true); }))); });
   /* teach-back 長格式：一列＝一位病人的一個核心確認項目 */
-  $('btnRsCopyTb').addEventListener('click', function () {
+  function tbTable() {
     var t = [['研究編號', '階段', '項目代碼', '核心確認項目', '首次評估', '首次評估時間', '再次評估', '再次評估時間', '最後評估', '未評估原因／備註', '模擬資料']];
     if (TB) Object.keys(TB.all()).sort().forEach(function (mrn) {
       var r = TB.get(mrn);
@@ -104,11 +101,17 @@
         t.push([r.studyId || '（未填）', st ? st.name : x.stage, x.id, x.text, f.result || '', showIso(f.at), s.result || '', showIso(s.at), l.result || '', l.note || '', r.simulated ? '是' : '否']);
       });
     });
-    copy(this, t);
-  });
+    return t;
+  }
+  function table(withId) { return [head(withId)].concat(rows().map(function (r) { return line(r, withId); })); }
+  if ($('btnRsCopyId')) {
+    $('btnRsCopyId').addEventListener('click', function () { copy(this, table(false)); });
+    $('btnRsCopy').addEventListener('click', function () { copy(this, table(true)); });
+    $('btnRsCopyTb').addEventListener('click', function () { copy(this, tbTable()); });
+  }
 
   var tab = document.querySelector('.tab[data-tab=research]');
   if (tab) tab.addEventListener('click', render);
-  window.ERAS_RESEARCH = { refresh: render };
+  window.ERAS_RESEARCH = { refresh: render, table: table, tbTable: tbTable };
   if (authed()) render();
 })();

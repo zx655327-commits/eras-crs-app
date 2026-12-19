@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>ERAS 團隊登入</title>
-  <link rel="stylesheet" href="assets/app.css?v=030eb290" />
-  <link rel="stylesheet" href="assets/admin.css?v=030eb290" />
-  <link rel="manifest" href="manifest.webmanifest?v=030eb290" />
+  <title>ERAS大腸直腸手術衛教APP｜團隊端</title>
+  <link rel="stylesheet" href="assets/app.css?v=cd26db8c" />
+  <link rel="stylesheet" href="assets/admin.css?v=cd26db8c" />
+  <link rel="manifest" href="manifest.webmanifest?v=cd26db8c" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=030eb290" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=030eb290" />
-  <script>window.ERAS_VER = '030eb290';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=cd26db8c" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=cd26db8c" />
+  <script>window.ERAS_VER = 'cd26db8c';</script>
 </head>
 <body class="admin-root">
   <div id="pinOverlay" class="overlay">
     <form class="login" id="pinForm" autocomplete="off">
-      <h1>ERAS 團隊登入</h1>
+      <h1>醫療團隊登入</h1>
       <p class="sub">請選擇您的職類，並輸入該職類的專屬密碼</p>
       <div class="field"><label for="role">職類</label><select id="role" class="select"></select></div>
       <div class="field"><label for="pin">密碼</label><input id="pin" type="password" inputmode="numeric" /></div>
@@ -45,7 +45,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">ERAS 團隊<small id="whoRole">大腸直腸手術 ERAS 照護紀錄</small></div>
+      <div class="brand">ERAS大腸直腸手術衛教APP｜團隊端<small id="whoRole">大腸直腸手術 ERAS 照護紀錄</small></div>
       <a class="tb-btn" id="lnkPatient" href="index.html" style="text-decoration:none">開啟病人端</a>
       <button class="tb-btn" id="btnMyPin" type="button">修改密碼</button>
       <button class="tb-btn" id="btnTeamLogout" type="button">登出</button>
@@ -60,10 +60,7 @@
       <button class="tab adm" data-tab="careall" type="button">照護紀錄總表</button>
       <button class="tab adm" data-tab="teachback" type="button">Teach-back 理解查核表</button>
       <button class="tab adm" data-tab="records" type="button">衛教觀看紀錄</button>
-      <button class="tab adm" data-tab="research" type="button">研究資料</button>
-      <button class="tab adm" data-tab="review" type="button">內容審核狀態</button>
       <button class="tab adm" data-tab="share" type="button">QR Code</button>
-      <button class="tab adm" data-tab="defs" type="button">指標定義</button>
     </div>
 
     <!-- 照護紀錄（各職類） -->
@@ -211,16 +208,6 @@
       </div>
     </section>
 
-    <!-- 內容審核 -->
-    <section class="pane hidden" id="pane-review">
-      <p class="lead">標示「待確認」的項目，是依步驟 1 待確認清單修改的衛教內容，本 App 全部衛教內容皆為骨架草案，需請大腸直腸外科、麻醉科、造口護理師、營養師、物理治療師與藥劑部確認後才能正式上線。</p>
-      <div class="table-wrap">
-        <table class="grid" id="tblReview">
-          <thead><tr><th>階段</th><th>項目</th><th>類型</th><th>影片</th><th>審核狀態</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
 
     <!-- QR -->
     <section class="pane hidden" id="pane-share">
@@ -230,60 +217,28 @@
       <p class="hint">QR Code 只包含網址，不含任何病人資料。病人掃碼後，需自行輸入姓名、病歷號與門診日期。</p>
     </section>
 
-    <!-- 研究資料（依研究編號匯出） -->
-    <section class="pane hidden" id="pane-research">
-      <p class="hint">一列＝一位病人（同一病歷號的多次登入合併）。「去識別化」版本只含研究編號，不含病歷號與姓名；研究編號請在「照護紀錄」頁的 Teach-back 查核表輸入。焦慮（VAS-A）依計畫書以紙本施測，不在 App 內收集。資料僅存在這台裝置。</p>
-      <div class="toolbar">
-        <span class="grow"></span>
-        <button type="button" class="btn" id="btnRsCopyId">複製（去識別化，僅研究編號）</button>
-        <button type="button" class="btn ghost" id="btnRsCopy">複製（含病歷號，僅限院內）</button>
-        <button type="button" class="btn ghost" id="btnRsCopyTb">複製 teach-back 逐項明細（去識別化）</button>
-      </div>
-      <textarea id="copyBoxRs" class="copybox hidden" rows="5" readonly aria-label="複製內容"></textarea>
-      <div class="table-wrap">
-        <table class="grid" id="tblRs"><thead><tr></tr></thead><tbody></tbody></table>
-        <p class="empty hidden" id="rsEmpty">目前沒有資料。</p>
-      </div>
-    </section>
 
 
-    <section class="pane hidden" id="pane-defs">
-      <table class="grid defs">
-        <thead><tr><th>指標</th><th>定義</th><th>資料來源</th></tr></thead>
-        <tbody>
-          <tr><td>觀看次數</td><td>病人進入該項目畫面的次數。離開後再次進入，次數加 1。</td><td>病人端每次切換項目時記錄</td></tr>
-          <tr><td>觀看時間</td><td>該項目畫面在前景顯示的累計秒數。畫面切到背景，或超過 3 分鐘沒有任何操作且影片／語音未播放時，不計時。</td><td>病人端每秒判斷，每 5 秒寫入</td></tr>
-          <tr><td>影片播放時間</td><td>該項目影片實際播放的累計秒數（快轉跳過的部分不計）。</td><td>影片播放進度</td></tr>
-          <tr><td>總觀看時間</td><td>同一位病人所有項目「觀看時間」的加總。</td><td>由上述欄位計算</td></tr>
-          <tr><td>主要項目已看</td><td>主線項目中觀看次數 ≥ 1 的項目數，除以主線項目總數。補充說明（分流）項目不列入分母。</td><td>由上述欄位計算</td></tr>
-          <tr><td>主要項目已完成</td><td>主線項目中「完成」的項目數 ÷ 主線項目總數。完成＝影片播放到最後（多段影片須播完最後一段；影片無法播放時，聽完文字朗讀視同看完；無影片項目進入即算）<b>且</b>該項目「理解自我檢核」全部打勾（病人自評，非醫護人員評核，不列入衛教理解達成率）。檢核表要等影片看完才能勾選；取消任一勾選即恢復為未完成。</td><td>病人端影片播放結束事件、理解自我檢核勾選</td></tr>
-          <tr><td>衛教理解達成率</td><td>沿用膝關節 App 架構（原依 11/19 論文計畫書）；大腸直腸版 15 題皆為草案，待團隊審定：ERAS 個管師以 teach-back 理解查核表評估五個衛教階段各 3 項、共 15 項核心確認項目，各項評為已理解、部分理解、尚未理解或未評估（須記錄原因）。<b>首次通過率</b>＝首次評為「已理解」項目數 ÷ 15 × 100%；<b>再次衛教後達成率</b>＝最後一次評為「已理解」項目數 ÷ 15 × 100%。未評估項目不視為已理解，也不自分母排除，另列數量與原因。病人在 App 內的勾選式自我檢核不列入。</td><td>團隊端「Teach-back 理解查核表」分頁（個管師）</td></tr>
-          <tr><td>App 使用情形</td><td>T0 至 T1 期間：五個衛教階段（不含開場、結語）各自的影片播放次數（影片從頭開始播放即計 1 次）、觀看日期數、首次與最後觀看時間、完成之主要項目數與完成之衛教階段數（該階段主要項目全部完成；開場、結語不列入）。<b>再次衛教（自主複習）次數</b>：教導病人或家屬於任何時間、不限次數回 App 複習；T0 至 T1 期間各衛教項目第 2 次以後的觀看各計 1 次（有影片的項目以影片從頭播放次數計，無影片的項目以進入次數計），另列複習日數（首次觀看日以外的觀看日數）。teach-back 的「再次評估項目數」另列，不與自主複習混用。</td><td>病人端播放紀錄、teach-back 查核表</td></tr>
-          <tr><td>ERAS 清單執行率</td><td>每個項目取最新一筆紀錄，狀態為「已執行」的項目數 ÷ 清單項目總數（大腸直腸重大手術 53 項）。尚未紀錄的項目視為未執行。健保支付規範要求達 60% 以上；官方是否排除「不適用」項目，待確認。</td><td>ERAS 團隊照護紀錄</td></tr>
-          <tr><td>滿意度平均分數</td><td>院內現行 ERAS 病人滿意度調查表，非常滿意 5 分～非常不滿意 1 分（網頁設定）。各題平均＝分數加總 ÷ 該題填答人數；「滿意＋非常滿意」比率＝選這兩項的人數 ÷ 該題填答人數。第 16 題僅曾有手術經驗者作答。每位病人（病歷號＋門診日期）保留最後一次填寫的答案。</td><td>病人端出院滿意度問卷</td></tr>
-          <tr><td>同一位病人</td><td>病歷號＋門診日期相同，視為同一位病人，多次登入的紀錄會累加。</td><td>登入資料</td></tr>
-        </tbody>
-      </table>
-    </section>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="assets/nodes.js?v=030eb290"></script>
-  <script src="assets/store.js?v=030eb290"></script>
-  <script src="assets/cloud.js?v=030eb290"></script>
-  <script src="assets/care_items.js?v=030eb290"></script>
-  <script src="assets/jrs_form.js?v=030eb290"></script>
-  <script src="assets/master_export.js?v=030eb290"></script>
-  <script src="assets/questions.js?v=030eb290"></script>
-  <script src="assets/notices.js?v=030eb290"></script>
-  <script src="assets/team.js?v=030eb290"></script>
-  <script src="assets/teachback.js?v=030eb290"></script>
-  <script src="assets/research.js?v=030eb290"></script>
-  <script src="assets/followup.js?v=030eb290"></script>
-  <script src="assets/survey.js?v=030eb290"></script>
-  <script src="assets/sadmin.js?v=030eb290"></script>
-  <script src="assets/apais.js?v=030eb290"></script>
-  <script src="assets/admin.js?v=030eb290"></script>
-  <script src="assets/install.js?v=030eb290"></script>
+  <script src="assets/nodes.js?v=cd26db8c"></script>
+  <script src="assets/store.js?v=cd26db8c"></script>
+  <script src="assets/cloud.js?v=cd26db8c"></script>
+  <script src="assets/care_items.js?v=cd26db8c"></script>
+  <script src="assets/jrs_form.js?v=cd26db8c"></script>
+  <script src="assets/master_export.js?v=cd26db8c"></script>
+  <script src="assets/questions.js?v=cd26db8c"></script>
+  <script src="assets/notices.js?v=cd26db8c"></script>
+  <script src="assets/team.js?v=cd26db8c"></script>
+  <script src="assets/teachback.js?v=cd26db8c"></script>
+  <script src="assets/research.js?v=cd26db8c"></script>
+  <script src="assets/reports.js?v=cd26db8c"></script>
+  <script src="assets/followup.js?v=cd26db8c"></script>
+  <script src="assets/survey.js?v=cd26db8c"></script>
+  <script src="assets/sadmin.js?v=cd26db8c"></script>
+  <script src="assets/apais.js?v=cd26db8c"></script>
+  <script src="assets/admin.js?v=cd26db8c"></script>
+  <script src="assets/install.js?v=cd26db8c"></script>
 </body>
 </html>

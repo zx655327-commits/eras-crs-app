@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大腸直腸手術ERAS影音衛教個管師</title>
-  <link rel="stylesheet" href="assets/app.css?v=030eb290" />
-  <link rel="manifest" href="manifest.webmanifest?v=030eb290" />
+  <title>ERAS大腸直腸手術衛教APP</title>
+  <link rel="stylesheet" href="assets/app.css?v=cd26db8c" />
+  <link rel="manifest" href="manifest.webmanifest?v=cd26db8c" />
   <meta name="theme-color" content="#134e4a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ERAS 腸衛教" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=030eb290" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=030eb290" />
-  <script>window.ERAS_VER = '030eb290';</script>
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=cd26db8c" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=cd26db8c" />
+  <script>window.ERAS_VER = 'cd26db8c';</script>
 </head>
 <body>
   <!-- 登入 -->
   <div id="loginOverlay" class="overlay">
-    <a class="team-link team-link-corner" href="team.html" title="ERAS 團隊各職類登入">ERAS 團隊登入</a>
     <form class="login" id="loginForm" autocomplete="off" novalidate>
-      <h1>大腸直腸手術ERAS影音衛教個管師</h1>
-      <p class="sub">ERAS 團隊｜請先輸入資料再開始觀看</p>
+      <div class="login-hero">
+        <h1 class="app-title"><a class="eras-key" href="team.html" title="醫療團隊登入" aria-label="醫療團隊登入">ERAS</a><span>大腸直腸手術衛教APP</span></h1>
+        <p class="sub">術後加速康復｜手術前後一起準備</p>
+      </div>
       <div class="field">
         <label for="inName">姓名</label>
         <input id="inName" type="text" maxlength="30" required />
@@ -33,10 +34,7 @@
         <label for="inDate">門診日期</label>
         <input id="inDate" type="date" required />
       </div>
-      <div class="privacy" id="privacyNote">
-        您輸入的姓名、病歷號與觀看紀錄，只提供您的醫療團隊了解衛教觀看情形。
-        <strong>測試版：</strong>目前紀錄只存在這台裝置，請勿在公用裝置使用，看完請按「登出」。
-      </div>
+      <div class="privacy hidden" id="privacyNote"></div>
       <div class="err" id="loginErr"></div>
       <button type="submit" class="btn-wide">開始觀看</button>
       <button type="button" class="btn-wide btn-demo hidden" id="btnDemo">以模擬身分直接試用</button>
@@ -45,8 +43,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">大腸直腸手術ERAS影音衛教個管師<small id="whoami"></small></div>
-      <a class="tb-btn" id="lnkAdmin" href="team.html" style="text-decoration:none">ERAS 團隊登入</a>
+      <div class="brand"><a class="eras-key" id="lnkAdmin" href="team.html" title="醫療團隊登入" aria-label="醫療團隊登入">ERAS</a><span class="brand-txt">大腸直腸手術衛教APP<small id="whoami"></small></span></div>
       <button class="tb-btn" id="btnFont" type="button">大字體</button>
       <button class="tb-btn" id="btnLogout" type="button">登出</button>
     </div>
@@ -174,14 +171,14 @@
     </div>
   </div>
 
-  <script src="assets/nodes.js?v=030eb290"></script>
-  <script src="assets/store.js?v=030eb290"></script>
-  <script src="assets/cloud.js?v=030eb290"></script>
-  <script src="assets/apais.js?v=030eb290"></script>
-  <script src="assets/followup.js?v=030eb290"></script>
-  <script src="assets/app.js?v=030eb290"></script>
-  <script src="assets/questions.js?v=030eb290"></script>
-  <script src="assets/survey.js?v=030eb290"></script>
-  <script src="assets/install.js?v=030eb290"></script>
+  <script src="assets/nodes.js?v=cd26db8c"></script>
+  <script src="assets/store.js?v=cd26db8c"></script>
+  <script src="assets/cloud.js?v=cd26db8c"></script>
+  <script src="assets/apais.js?v=cd26db8c"></script>
+  <script src="assets/followup.js?v=cd26db8c"></script>
+  <script src="assets/app.js?v=cd26db8c"></script>
+  <script src="assets/questions.js?v=cd26db8c"></script>
+  <script src="assets/survey.js?v=cd26db8c"></script>
+  <script src="assets/install.js?v=cd26db8c"></script>
 </body>
 </html>

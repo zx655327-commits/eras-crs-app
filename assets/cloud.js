@@ -196,6 +196,12 @@
         return res;
       });
     },
+    /* 管理者：把報表寫入試算表（研究資料等），sheets = { 工作表名稱: [[列]] } */
+    report: function (sheets) {
+      var w = who();
+      if (!URL || !w) return Promise.reject(new Error('尚未登入'));
+      return post({ action: 'report', who: w, sheets: sheets });
+    },
     signOut: function () { try { sessionStorage.removeItem(WHO_KEY); } catch (e) {} },
     who: who,
     sync: sync,

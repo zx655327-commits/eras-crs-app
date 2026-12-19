@@ -246,3 +246,55 @@ body { padding-bottom: 84px; }
 .team-link { display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; border-radius: 999px; padding: 8px 14px; min-height: 40px; }
 .team-link-corner { position: absolute; top: 12px; right: 14px; z-index: 5; background: #0f766e; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 .team-link-corner:hover { background: #115e59; }
+
+
+/* ───── 2026-12-19 介面美化：標題 ERAS 為團隊登入口、登入頁、頂部、進度、卡片 ───── */
+body { padding-bottom: 24px; background: linear-gradient(180deg, #e6f7f4 0, #f0fdfa 260px, #f8fafc 100%); }
+.eras-key { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 900; letter-spacing: .06em;
+  font-size: .78em; line-height: 1; padding: .38em .55em; border-radius: 10px; background: #f59e0b; color: #1f2937;
+  box-shadow: 0 2px 0 #b45309; flex: none; }
+.eras-key:hover { background: #fbbf24; }
+.eras-key:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
+
+/* 登入頁 */
+#loginOverlay { background: radial-gradient(circle at 20% 0, #14b8a6 0, #0f766e 38%, #134e4a 100%); align-items: flex-start; padding-top: max(28px, env(safe-area-inset-top)); }
+#loginOverlay .login { padding: 0; overflow: hidden; box-shadow: 0 18px 50px #0f172a55; margin: auto 0; }
+.login-hero { background: linear-gradient(135deg, #0d9488, #134e4a); color: #fff; padding: 26px 24px 22px; }
+.login-hero .app-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; color: #fff; font-size: 1.3em; line-height: 1.3; }
+.login-hero .app-title .eras-key { font-size: .8em; }
+.login-hero .sub { color: #ccfbf1 !important; margin: 8px 0 0 !important; font-size: .82em !important; }
+#loginForm > .field, #loginForm > .err, #loginForm > .btn-wide { margin-left: 24px; margin-right: 24px; width: calc(100% - 48px); }
+#loginForm > .login-hero + .field { margin-top: 22px; }
+#loginForm > .btn-wide:last-child, #loginForm > .btn-wide.btn-demo { margin-bottom: 24px; }
+#loginForm > button[type=submit] { margin-bottom: 24px; font-size: 1.05em; padding: 14px; box-shadow: 0 4px 0 #0f766e; }
+.field input { background: #f8fafc; min-height: 52px; }
+.field input:focus { background: #fff; box-shadow: 0 0 0 4px #ccfbf1; }
+
+/* 頂部 */
+.topbar { background: linear-gradient(90deg, #134e4a, #0f766e); box-shadow: 0 2px 10px #0f172a33; }
+.topbar-inner { flex-wrap: nowrap; padding: 10px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 1em; }
+.brand .eras-key { font-size: .82em; }
+.brand-txt { min-width: 0; line-height: 1.3; }
+.brand-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-btn { flex: none; border-radius: 999px; padding: 6px 12px; background: #ffffff1f; border-color: #ffffff40; }
+.tb-btn:hover { background: #ffffff33; }
+.test-banner { font-weight: 600; font-size: .72em; line-height: 1.5; border-bottom: 1px solid #fde68a; }
+@media (max-width: 520px) {
+  .topbar-inner { gap: 8px; }
+  .brand { font-size: .9em; }
+  .tb-btn { padding: 6px 10px; font-size: .74em; }
+}
+
+/* 階段進度 */
+.stages { gap: 8px; padding-top: 14px; }
+.stage { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px 6px; line-height: 1.35; box-shadow: 0 1px 2px #0f172a0d; }
+.stage.active { border-color: var(--teal-600); background: var(--teal-50); box-shadow: 0 0 0 2px #99f6e4; }
+.stage .bar { height: 6px; }
+@media (max-width: 520px) { .stages { padding: 10px 12px 0; } .stage { min-width: 92px; font-size: .68em; } }
+
+/* 卡片與播放器 */
+.card { border-radius: 18px; box-shadow: 0 4px 16px #0f172a0f; }
+.player { box-shadow: 0 8px 24px #0f172a26; }
+.node-head h2 { color: var(--teal-900); }
+.btn-next { box-shadow: 0 3px 0 #134e4a; }

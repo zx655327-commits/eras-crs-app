@@ -108,7 +108,7 @@
     if (r.admin && window.ERAS_QADMIN) window.ERAS_QADMIN.refresh();
     if (r.admin && window.ERAS_SADMIN) window.ERAS_SADMIN.refresh();
     if (r.admin && window.ERAS_APADMIN) window.ERAS_APADMIN.refresh();
-    if (r.admin && window.ERAS_RESEARCH) window.ERAS_RESEARCH.refresh();
+    if (r.admin && window.ERAS_REPORTS) window.ERAS_REPORTS.push();
     if (r.admin && window.ERAS_ACCOUNTS) window.ERAS_ACCOUNTS.refresh();
     setTimeout(function () { $('careMrn').focus(); }, 50);
   }
@@ -721,7 +721,7 @@
     if (r.admin && window.ERAS_ADMIN_REFRESH) window.ERAS_ADMIN_REFRESH();
     if (r.admin && window.ERAS_QADMIN) window.ERAS_QADMIN.refresh();
     if (r.admin && window.ERAS_SADMIN) window.ERAS_SADMIN.refresh();
-    if (r.admin && window.ERAS_RESEARCH) window.ERAS_RESEARCH.refresh();
+    if (r.admin && window.ERAS_REPORTS) window.ERAS_REPORTS.push();
     if (r.admin && window.ERAS_FADMIN && window.ERAS_FADMIN.refresh) window.ERAS_FADMIN.refresh();
   });
 
