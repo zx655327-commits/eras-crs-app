@@ -17,7 +17,6 @@
 window.ERAS_PHASES = ['門診', '住院當天', '手術當天', '手術中', '手術後', '出院當天', '出院追蹤'];
 
 window.ERAS_ROLES = [
-  { id: 'sec',    name: 'ERAS 執行秘書', admin: true },
   { id: 'cm',     name: 'ERAS 個管師', admin: true },
   { id: 'anesmd', name: '麻醉科醫師', },
   { id: 'anesnp', name: '麻醉專科護理師', },
