@@ -390,14 +390,14 @@
     c.classList.remove('hidden');
   }
   var NO_SOUND = '🔇 沒有聽到旁白聲音嗎？請確認：手機沒有開「靜音」（iPhone 側邊的靜音開關）、媒體音量已調大，然後按影片重新播放。';
-  function narrateClip() {
+  function narrateClip(auto) {
     var n = NODES[state.id], s = n.clipSay && n.clipSay[state.clip];
     if (!s || !('speechSynthesis' in window)) return;
     // 同一段已經在念，就不重複（點按鈕時已先開始朗讀，影片 play 事件不再重來）
     if (clipNarr && clipNarr.id === state.id && clipNarr.clip === state.clip && !clipNarr.done) return;
     var busy = speechSynthesis.speaking || speechSynthesis.pending;
     stopRead();
-    var me = clipNarr = { done: false, then: null, id: state.id, clip: state.clip, started: false };
+    var me = clipNarr = { done: false, then: null, id: state.id, clip: state.clip, started: false, auto: !!auto };
     setClipCap('');
     var u = new SpeechSynthesisUtterance(sayText(s));
     if (!zhVoice) pickVoice();
@@ -406,6 +406,9 @@
     u.onend = function () { me.done = true; if (me.then) { var f = me.then; me.then = null; f(); } };
     u.onerror = function (e) {
       /* 手機擋下朗讀（未經點擊）：停住影片、回到開頭，請病人點一下再播放，避免看到沒有聲音的影片 */
+      if (e && e.error === 'not-allowed' && me.auto && clipNarr === me) {   // 自動播放時手機擋下朗讀：影片照播，下方顯示旁白文字
+        setClipCap(s, NO_SOUND); u.onend(); return;
+      }
       if (e && e.error === 'not-allowed' && clipNarr === me && state.id === me.id && state.clip === me.clip) {
         speechReady = false; me.done = true; me.then = null;
         try { video.pause(); video.currentTime = 0; } catch (x) {}
@@ -459,7 +462,7 @@
         var nx = state.clip + 1, needTap = !!(n.clipSay && n.clipSay[nx] && ('speechSynthesis' in window));
         // 下一段要靠手機朗讀：請病人點一下再播，讓朗讀在點擊當下開始（手機自動接續時常不出聲，2026-12-23 使用者回報）
         loadClip(nx, !needTap);
-        if (needTap) showTap('🔊 點這裡播放下一段（有旁白聲音）');
+        if (needTap) tapOrAuto('🔊 點這裡播放下一段（有旁白聲音）');
       }
       else { markVideoDone(state.id); afterMedia(); }
     };
@@ -678,6 +681,19 @@
   $('player').appendChild(tap);
   function guide(msg) { $('guideMsg').textContent = msg || (state.auto ? '自動導覽：影片會自動播放，請跟著畫面提示完成。' : '自動導覽已暫停，請自行按播放與下一步。'); }
   function setAutoBtn() { $('btnAuto').textContent = state.auto ? '⏸ 暫停自動導覽' : '▶ 開啟自動導覽'; $('guideBar').classList.toggle('off', !state.auto); }
+  /* 旁白片段：先顯示「點這裡開始播放」，1 秒內沒點就自動播放並朗讀（2026-12-23 使用者要求） */
+  var autoTapTimer = null;
+  function tapOrAuto(label) {
+    showTap(label);
+    clearTimeout(autoTapTimer);
+    var id = state.id, clip = state.clip;
+    autoTapTimer = setTimeout(function () {
+      if (state.id !== id || state.clip !== clip || tap.classList.contains('hidden') || !video.paused) return;
+      hideTap(); guide(mediaMsg(NODES[state.id]));
+      narrateClip(true);
+      video.play().catch(function () { showTap('▶ 點這裡開始播放'); });
+    }, 1000);
+  }
   function showTap(label) { tap.textContent = label; tap.classList.remove('hidden'); guide('請點一下畫面上的「開始」按鈕，之後會自動播放。'); }
   function hideTap() { tap.classList.add('hidden'); }
   function clearAutoNext() { if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; } }
@@ -702,7 +718,7 @@
     var n = NODES[state.id];
     guide(mediaMsg(n));
     if (n.videos && n.videos.length && !video.classList.contains('hidden')) {
-      if (hasClipSay() && video.currentTime < 0.5) { showTap('🔊 點這裡開始播放（有旁白聲音）'); return; }   // 旁白片段一律由點擊開始，朗讀才會出聲
+      if (hasClipSay() && video.currentTime < 0.5) { tapOrAuto('🔊 點這裡開始播放（有旁白聲音）'); return; }   // 旁白片段一律由點擊開始，朗讀才會出聲
       var pr = video.play();
       if (pr && pr.catch) pr.catch(function () { showTap('▶ 點這裡開始播放'); });
       return;
@@ -768,7 +784,7 @@
     countdown(fromMedia ? 5 : 3, fromMedia ? '本段播放完畢，' : '已全部勾選，');
   }
   tap.addEventListener('click', function () {
-    hideTap(); track.lastActivity = Date.now();
+    clearTimeout(autoTapTimer); hideTap(); track.lastActivity = Date.now();
     speechReady = true;
     // 在點擊當下就開始朗讀（iPhone 規定：朗讀要在使用者點擊時開始），再播放影片
     if (!video.classList.contains('hidden') && hasClipSay() && video.currentTime < 0.5) narrateClip();
