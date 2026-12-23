@@ -455,7 +455,12 @@
     var n = NODES[state.id], id = state.id, clip = state.clip;
     var go = function () {
       if (state.id !== id || state.clip !== clip) return;
-      if (n.videos && state.clip < n.videos.length - 1) loadClip(state.clip + 1, true);
+      if (n.videos && state.clip < n.videos.length - 1) {
+        var nx = state.clip + 1, needTap = !!(n.clipSay && n.clipSay[nx] && ('speechSynthesis' in window));
+        // 下一段要靠手機朗讀：請病人點一下再播，讓朗讀在點擊當下開始（手機自動接續時常不出聲，2026-12-23 使用者回報）
+        loadClip(nx, !needTap);
+        if (needTap) showTap('🔊 點這裡播放下一段（有旁白聲音）');
+      }
       else { markVideoDone(state.id); afterMedia(); }
     };
     if (clipNarr && !clipNarr.done && clipNarr.id === id && clipNarr.clip === clip) clipNarr.then = go; else go();
@@ -697,7 +702,7 @@
     var n = NODES[state.id];
     guide(mediaMsg(n));
     if (n.videos && n.videos.length && !video.classList.contains('hidden')) {
-      if (hasClipSay() && !speechReady) { showTap('🔊 點這裡開始播放（有旁白聲音）'); return; }
+      if (hasClipSay() && video.currentTime < 0.5) { showTap('🔊 點這裡開始播放（有旁白聲音）'); return; }   // 旁白片段一律由點擊開始，朗讀才會出聲
       var pr = video.play();
       if (pr && pr.catch) pr.catch(function () { showTap('▶ 點這裡開始播放'); });
       return;
